@@ -14,6 +14,7 @@ import { bfs } from './sheets/bfs';
 import { trie } from './sheets/trie';
 import { graphs } from './sheets/graphs';
 import { mockFeedback } from './sheets/mock-feedback';
+import { dfs } from './sheets/dfs';
 import type { Sheet, SheetKind } from './types';
 
 /**
@@ -39,6 +40,7 @@ export const SHEETS: Sheet[] = [
   bfs,
   trie,
   graphs,
+  dfs,
 ];
 
 export const KIND_LABEL: Record<SheetKind, string> = {
