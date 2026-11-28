@@ -11,6 +11,7 @@ import { matrix } from './sheets/matrix';
 import { instagramFeed } from './sheets/instagram-feed';
 import { bfs } from './sheets/bfs';
 import { trie } from './sheets/trie';
+import { graphs } from './sheets/graphs';
 import type { Sheet, SheetKind } from './types';
 
 /**
@@ -33,6 +34,7 @@ export const SHEETS: Sheet[] = [
   matrix,
   bfs,
   trie,
+  graphs,
 ];
 
 export const KIND_LABEL: Record<SheetKind, string> = {
