@@ -8,6 +8,7 @@ import { sharding } from './sheets/sharding';
 import { slidingWindow } from './sheets/sliding-window';
 import { dynamicProgramming } from './sheets/dynamic-programming';
 import { matrix } from './sheets/matrix';
+import { instagramFeed } from './sheets/instagram-feed';
 import type { Sheet, SheetKind } from './types';
 
 /**
@@ -23,6 +24,7 @@ export const SHEETS: Sheet[] = [
   dbIndexing,
   caching,
   sharding,
+  instagramFeed,
   slidingWindow,
   dynamicProgramming,
   stack,
