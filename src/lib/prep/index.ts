@@ -5,6 +5,7 @@ import { dataModeling } from './sheets/data-modeling';
 import { deliveryFramework } from './sheets/delivery-framework';
 import { stack } from './sheets/stack';
 import { sharding } from './sheets/sharding';
+import { systemDesignFeedback } from './sheets/system-design-feedback';
 import { slidingWindow } from './sheets/sliding-window';
 import { dynamicProgramming } from './sheets/dynamic-programming';
 import { matrix } from './sheets/matrix';
@@ -29,6 +30,7 @@ export const SHEETS: Sheet[] = [
   dbIndexing,
   caching,
   sharding,
+  systemDesignFeedback,
   instagramFeed,
   slidingWindow,
   dynamicProgramming,
