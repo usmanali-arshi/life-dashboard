@@ -12,6 +12,7 @@ import { instagramFeed } from './sheets/instagram-feed';
 import { bfs } from './sheets/bfs';
 import { trie } from './sheets/trie';
 import { graphs } from './sheets/graphs';
+import { mockFeedback } from './sheets/mock-feedback';
 import type { Sheet, SheetKind } from './types';
 
 /**
@@ -21,6 +22,7 @@ import type { Sheet, SheetKind } from './types';
  * listing is not a curriculum.
  */
 export const SHEETS: Sheet[] = [
+  mockFeedback,
   deliveryFramework,
   apiDesign,
   dataModeling,
