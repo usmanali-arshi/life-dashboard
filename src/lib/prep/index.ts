@@ -10,6 +10,7 @@ import { dynamicProgramming } from './sheets/dynamic-programming';
 import { matrix } from './sheets/matrix';
 import { instagramFeed } from './sheets/instagram-feed';
 import { bfs } from './sheets/bfs';
+import { trie } from './sheets/trie';
 import type { Sheet, SheetKind } from './types';
 
 /**
@@ -31,6 +32,7 @@ export const SHEETS: Sheet[] = [
   stack,
   matrix,
   bfs,
+  trie,
 ];
 
 export const KIND_LABEL: Record<SheetKind, string> = {
