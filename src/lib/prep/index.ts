@@ -9,6 +9,7 @@ import { slidingWindow } from './sheets/sliding-window';
 import { dynamicProgramming } from './sheets/dynamic-programming';
 import { matrix } from './sheets/matrix';
 import { instagramFeed } from './sheets/instagram-feed';
+import { bfs } from './sheets/bfs';
 import type { Sheet, SheetKind } from './types';
 
 /**
@@ -29,6 +30,7 @@ export const SHEETS: Sheet[] = [
   dynamicProgramming,
   stack,
   matrix,
+  bfs,
 ];
 
 export const KIND_LABEL: Record<SheetKind, string> = {
