@@ -7,6 +7,7 @@ import { stack } from './sheets/stack';
 import { sharding } from './sheets/sharding';
 import { slidingWindow } from './sheets/sliding-window';
 import { dynamicProgramming } from './sheets/dynamic-programming';
+import { matrix } from './sheets/matrix';
 import type { Sheet, SheetKind } from './types';
 
 /**
@@ -25,6 +26,7 @@ export const SHEETS: Sheet[] = [
   slidingWindow,
   dynamicProgramming,
   stack,
+  matrix,
 ];
 
 export const KIND_LABEL: Record<SheetKind, string> = {
