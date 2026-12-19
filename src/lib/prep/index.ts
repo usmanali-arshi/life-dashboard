@@ -15,6 +15,7 @@ import { trie } from './sheets/trie';
 import { graphs } from './sheets/graphs';
 import { mockFeedback } from './sheets/mock-feedback';
 import { dfs } from './sheets/dfs';
+import { twoPointers } from './sheets/two-pointers';
 import type { Sheet, SheetKind } from './types';
 
 /**
@@ -41,6 +42,7 @@ export const SHEETS: Sheet[] = [
   trie,
   graphs,
   dfs,
+  twoPointers,
 ];
 
 export const KIND_LABEL: Record<SheetKind, string> = {
