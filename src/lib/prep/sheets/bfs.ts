@@ -28,6 +28,13 @@ export const bfs: PatternSheet = {
       id: 'A',
       label: 'Level-order BFS skeleton (the one to memorise)',
       when: 'Shortest path with equal-cost steps. Knight moves shown.',
+      say: [
+        'Every step costs the same, so BFS explores in order of distance and the first time I reach the target that distance is optimal. Dijkstra would be the answer if the steps had weights.',
+        'Each queue entry carries the position plus the move count, so the distance travels with the node and I do not need a separate level loop.',
+        'I mark visited at enqueue time, not at dequeue. Marking on dequeue lets the same cell be queued many times before it is ever expanded, and the queue blows up.',
+        'The visited check is on the neighbour, not on the cell I just popped.',
+        'On an infinite board I bound the coordinates, because the shortest path never needs to wander outward past the target.',
+      ],
       code: `from collections import deque
 
 def knight_moves(x, y):
@@ -50,6 +57,12 @@ def knight_moves(x, y):
       id: 'B',
       label: 'Carry state in the queue: tree width',
       when: 'Each node needs a position, column or depth.',
+      say: [
+        'Each node needs a position, not just a value, so I give every slot the index it would have in a full binary tree: the children of p sit at two p plus one and two p plus two.',
+        'That numbering is what counts the empty gaps, so I never have to store the nulls.',
+        'I process exactly one level per outer iteration by snapshotting the queue length first and popping that many.',
+        'Width of a level is the last position minus the first, plus one. One pass over the nodes, so O(n).',
+      ],
       code: `from collections import deque
 
 def width_of_binary_tree(root):
@@ -73,6 +86,12 @@ def width_of_binary_tree(root):
       id: 'C',
       label: 'Multi-source BFS: rotting oranges',
       when: 'Several sources spread at the same time and a clock matters.',
+      say: [
+        'Every source goes into the queue before the loop starts. BFS then expands them all in lockstep, which is exactly what simultaneous spread means.',
+        'One full level per minute, so the counter increments outside the inner loop, once per level, never per cell.',
+        'I track the fresh count so the loop stops the moment nothing is left to rot. That is what keeps a final empty minute from being counted, and it makes the nothing-fresh case return zero with no special casing.',
+        'If fresh is still positive at the end, those cells were walled off, so I return minus one.',
+      ],
       code: `from collections import deque
 
 def oranges_rotting(grid):                     # "R" rotten, "F" fresh, "." empty
@@ -103,6 +122,12 @@ def oranges_rotting(grid):                     # "R" rotten, "F" fresh, "." empt
       id: 'D',
       label: 'Multi-source BFS: distance to nearest 0',
       when: 'Fill a grid with each cell distance to the closest source.',
+      say: [
+        'Same multi-source idea, but the sources are the zeros and the output is a distance for every cell.',
+        'I initialise the distance grid to minus one, which doubles as the visited marker, so there is no separate set to keep in sync.',
+        "No level counter is needed here, because each cell takes its parent's distance plus one at the moment it is discovered.",
+        'BFS guarantees the first time a cell is reached it is reached from the nearest source. O(rows times columns).',
+      ],
       code: `from collections import deque
 
 def update_matrix(mat):

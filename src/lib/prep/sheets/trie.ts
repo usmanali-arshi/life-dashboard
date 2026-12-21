@@ -29,6 +29,13 @@ export const trie: PatternSheet = {
       id: 'A',
       label: 'Node + walk (search and starts_with)',
       when: 'The loop every other method copies. Memorise this one first.',
+      say: [
+        'A node is just a map from character to child, plus a flag for whether a word ends here. No character stored on the node itself, because the character is the key in the parent.',
+        'Both lookups are the same walk: follow the edge for each character and fail the moment an edge is missing.',
+        'The only difference is the last line. Search returns the end-of-word flag, starts_with returns true because the path existed at all.',
+        'I check the flag after the loop, not with an index test inside it.',
+        'Cost is the length of the key, independent of how many words are stored, which is the reason to use a trie over a hash set.',
+      ],
       code: `class TrieNode:
     def __init__(self):
         self.children = {}          # char -> TrieNode
@@ -54,6 +61,11 @@ def starts_with(self, prefix):
     {
       id: 'B',
       label: 'Insert',
+      say: [
+        'Same walk as search with one change: a missing edge gets created instead of failing.',
+        'At the end I set the end-of-word flag on the final node, which is what separates a stored word from a path that merely exists as a prefix.',
+        'O(length of the word), and the nodes are shared with every word that has the same prefix.',
+      ],
       code: `def insert(self, word):
     node = self.root
     for char in word:
@@ -66,6 +78,12 @@ def starts_with(self, prefix):
       id: 'C',
       label: 'Delete with pruning',
       when: 'Use when starts_with must be False after the last word on a branch is deleted.',
+      say: [
+        'Clearing the flag is enough to make search return false, but starts_with would still be true, so if that matters I prune the dead nodes.',
+        'A node knows neither its parent nor its own character, so on the way down I record the parent and the character at each step.',
+        'Then I walk back up and delete a child only while it has no children of its own and is not the end of another word. The first node that fails that test stops the pruning.',
+        'Two early exits on the way down: the word is not there at all, or the path exists but is only a prefix.',
+      ],
       code: `def delete(self, word):
     node = self.root
     path = []                            # (parent, char) for every step
@@ -89,6 +107,13 @@ def starts_with(self, prefix):
     {
       id: 'D',
       label: 'All words with a prefix (stack, no helper)',
+      say: [
+        'Two phases, and I name them before writing. Phase one is the same walk as search, down to the prefix node, returning empty if the path breaks.',
+        'Phase two is a DFS over that subtree, carrying the string spelled out so far.',
+        'I record on every end-of-word flag and keep going down, because one stored word can be a prefix of another.',
+        "I use an explicit stack rather than recursion to stay inside Python's depth limit and keep it in a single function.",
+        'Cost is the prefix length plus the size of the subtree, which is the best possible since every answer has to be produced.',
+      ],
       code: `def prefix(self, word):
     node = self.root
     for char in word:                    # phase 1: same walk as A

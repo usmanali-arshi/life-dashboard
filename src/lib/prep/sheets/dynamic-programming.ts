@@ -30,6 +30,12 @@ export const dynamicProgramming: PatternSheet = {
       id: 'A',
       label: 'Linear skip-or-take (House Robber)',
       when: 'One sequence, choosing items, adjacent choices conflict.',
+      say: [
+        'At each item I either take it and give up the previous one, or skip it and keep the best so far. So the answer at i is the max of the answer at i minus one, and this item plus the answer at i minus two.',
+        'That recurrence only ever reads two cells back, so I keep two rolling variables instead of a table. O(n) time, O(1) space.',
+        'I am indexing by how many items have been considered, which means the current item is at i minus one. I state that convention up front, because it is where the off-by-one comes from.',
+        'Base cases: no items is zero, one item is that item.',
+      ],
       code: `def rob(xs):
     n = len(xs)
     if n == 0:
@@ -45,6 +51,13 @@ export const dynamicProgramming: PatternSheet = {
       id: 'B',
       label: 'Top-down with integer index and memo (Decode Ways)',
       when: 'Counting splits of a string. Each call tries a 1-wide and a 2-wide move.',
+      say: [
+        'The state is a single index, how much of the string is left. The answer for a suffix does not depend on how I arrived there, which is exactly what makes memoisation valid.',
+        'Each call tries a one-digit move, and a two-digit move when those two digits land between ten and twenty-six.',
+        'An empty suffix returns one, because reaching the end is one completed decoding, not zero. A leading zero returns zero, because nothing decodes.',
+        'Those are terms I add, not early returns. Returning on the one-digit case kills the two-digit branch before it is ever considered.',
+        'One state per index, O(1) work each, so O(n) with the memo.',
+      ],
       code: `def num_decodings(s):
     memo = {}
     def helper(i):
@@ -66,6 +79,12 @@ export const dynamicProgramming: PatternSheet = {
       id: 'B2',
       label: 'Same problem bottom-up with two rolling variables',
       when: 'After B works. dp[i] reads only dp[i+1] and dp[i+2], so loop backwards.',
+      say: [
+        'Same recurrence read in the other direction. The answer at i depends on i plus one and i plus two, so I loop backwards.',
+        'Only two cells back, so two rolling variables, and after the final shift dp of zero is sitting in the first one.',
+        'I use if-else rather than continue, because the shift at the bottom of the loop has to run on every iteration.',
+        'O(n) time, O(1) space. I would offer this after the top-down version works, as the space optimisation.',
+      ],
       code: `n = len(s)
 next1, next2 = 1, 0                    # dp[i+1], dp[i+2]
 for i in range(n - 1, -1, -1):
@@ -84,6 +103,11 @@ return next1                           # holds dp[0] after the last shift`,
       id: 'C',
       label: 'Table that reuses earlier answers (Counting Bits)',
       when: 'Answer for i is a cheap function of the answer for a smaller index.',
+      say: [
+        'The answer for i is the answer for i shifted right by one, plus the bit I just chopped off.',
+        'So every entry is O(1) given an earlier entry, and the whole table is one linear pass rather than counting bits per number.',
+        'Allocate n plus one entries, because the answers are indexed zero through n inclusive.',
+      ],
       code: `result = [0] * (n + 1)                # parentheses: [0] * n + 1 is a TypeError
 for i in range(1, n + 1):
     result[i] = result[i // 2] + (i % 2)   # chop last bit, add it back`,
@@ -92,6 +116,13 @@ for i in range(1, n + 1):
       id: 'D',
       label: 'Grid, 2D then 1D (Unique Paths)',
       when: 'Move right/down. Cell = above + left.',
+      say: [
+        'Every cell is reachable only from above and from the left, so its count is the sum of those two.',
+        'The first row and first column are all ones: along an edge there is exactly one path.',
+        'Rows are built with a comprehension, never list multiplication, or every row is the same object and a write to one writes to all.',
+        'Then the one-dimensional collapse: iterate in place, and at the moment I read dp[j] it still holds the row above while dp[j minus one] is already this row. That is why a single array works and two scalars do not.',
+        'O(m times n) time, O(n) space.',
+      ],
       code: `dp = [[0] * n for _ in range(m)]       # never [[0]] * n, rows alias
 for i in range(m): dp[i][0] = 1
 for j in range(n): dp[0][j] = 1
@@ -107,6 +138,12 @@ return dp[m-1][n-1]
       id: 'E',
       label: 'Tree, post-order with a (take, skip) pair',
       when: 'Max sum of non-adjacent nodes. Any tree DP where a node has an "in" and "out" state.',
+      say: [
+        'Each node has two states: included, which forces every child to be excluded, or excluded, where each child is free to take whichever of its own states is better.',
+        'Postorder, because I need both numbers from every child before I can compute mine.',
+        'It is a sum over all children, not a max over one, since every child contributes.',
+        "A leaf returns its value and zero, which also keeps the empty-children case from crashing. The answer is the max of the root's pair. O(n).",
+      ],
       code: `def helper(node):
     kids = [helper(c) for c in adjacency.get(node, [])]
     take = values[node] + sum(k[1] for k in kids)         # children must be skipped
@@ -121,6 +158,13 @@ return max(helper(root))`,
       id: 'F',
       label: 'Two-sequence table with a stored start (Minimum Window Subsequence)',
       when: 'Shortest contiguous window of s1 that contains s2 as a subsequence.',
+      say: [
+        'The state is the latest start in s1 of a window that ends at j and contains the first i characters of the target as a subsequence. Storing the start rather than a length is what lets me recover the actual window at the end.',
+        'Empty target: the window starts where it ends, so the first row is just j.',
+        'On a character match I take the up-left cell, consuming one target character. On a mismatch I take the left cell, which extends the same window by one character.',
+        'Then I scan the last row for the smallest j minus the stored start. A strict less-than keeps the leftmost window when lengths tie.',
+        'O(n times m) time and space, and the space can drop to two rows.',
+      ],
       code: `def min_window(s1, s2):
     n, m = len(s1), len(s2)
     # dp[i][j] = latest start in s1 of a window ending at s1[j-1]

@@ -80,6 +80,26 @@ export interface Step {
   code?: string;
 }
 
+/**
+ * One skeleton, plus the words that go with it.
+ *
+ * `say` is the spoken walkthrough: what you narrate to an interviewer while
+ * the code goes on the board. It is the thing to memorise. Code recalled
+ * without the reasoning reads as a memorised solution and gets probed until
+ * it breaks; the reasoning recalled without the code still lets you rebuild
+ * the code live. Each line is a sentence you can say as-is, in order, and
+ * together they should justify the structure rather than describe the syntax.
+ */
+export interface Template {
+  id?: string;
+  label: string;
+  when?: string;
+  /** Narration, in speaking order. Rendered above the code, deliberately. */
+  say?: string[];
+  code: string;
+  note?: string;
+}
+
 /** LeetCode pattern template. */
 export interface PatternSheet extends SheetMeta {
   kind: 'pattern';
@@ -91,7 +111,7 @@ export interface PatternSheet extends SheetMeta {
    * The skeletons, each with a short id ('A', 'B', …) that `routing` targets.
    * `when` is the one-line "use this if…" printed under the heading.
    */
-  template: { id?: string; label: string; when?: string; code: string; note?: string }[];
+  template: Template[];
   /** Derivation of a problem that is hard to reach without having seen it. */
   walkthrough?: { title: string; steps: Step[] };
   complexity: { time: string; space: string; note?: string };

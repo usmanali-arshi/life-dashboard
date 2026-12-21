@@ -19,6 +19,12 @@ export const slidingWindow: PatternSheet = {
   template: [
     {
       label: 'Variable window — longest valid (the one to memorise)',
+      say: [
+        'I grow the window on the right and only shrink it on the left when it becomes invalid, so every index enters and leaves at most once. That is O(n) and it is why this beats the nested loop.',
+        'Three beats per iteration: admit the right character into the state, shrink from the left while the window is invalid, then record the length.',
+        'The shrink is a while, not an if. One eviction is not always enough to restore validity.',
+        'I record after the while loop, because that is the only point where the window is guaranteed valid.',
+      ],
       code: `def longest(s):
     left = 0
     state = {}              # whatever "valid" needs: counts, sum, distinct
@@ -39,6 +45,12 @@ export const slidingWindow: PatternSheet = {
     },
     {
       label: 'Variable window — shortest valid (flip two lines)',
+      say: [
+        'Same skeleton, two lines flipped. Here I shrink while the window is still valid, hunting for the smallest window that stays valid.',
+        'I record before evicting, because the window in hand is the valid one and the one after the eviction may not be.',
+        'I say the rule out loud to pick the half I need: longest shrinks while invalid and records after, shortest shrinks while valid and records before.',
+        'Still O(n), since neither pointer ever moves backwards.',
+      ],
       code: `def shortest(s):
     left = 0
     best = float('inf')
@@ -56,6 +68,11 @@ export const slidingWindow: PatternSheet = {
     },
     {
       label: 'Fixed window of size k',
+      say: [
+        'The window never changes size, so there is no while loop and no left pointer. Left is implied as right minus k.',
+        'I seed the aggregate with the first k elements, then every step admits one element and evicts one, which keeps the update O(1).',
+        'That incremental update is the whole point. Resumming k elements at each step would be O(n times k).',
+      ],
       code: `def fixed(nums, k):
     total = sum(nums[:k])
     best = total
@@ -67,6 +84,11 @@ export const slidingWindow: PatternSheet = {
     },
     {
       label: '"Exactly K" — the subtraction trick',
+      say: [
+        'Exactly-K is not monotonic, so a single window has no rule for when to shrink. At-most-K is monotonic, so I solve that instead and subtract.',
+        'At most k minus at most k minus one leaves precisely the windows with exactly k distinct values.',
+        'Two linear passes, so still O(n), and it turns a hard problem into a template I already own. I say this line out loud the moment I recognise the shape.',
+      ],
       code: `def exactly_k(nums, k):
     return at_most(nums, k) - at_most(nums, k - 1)`,
       note: 'Exactly-K windows are not monotonic, so a single window cannot solve them directly. At-most-K is monotonic. Two passes, subtract. This one line converts a Hard into a Medium — say it out loud when you spot it.',

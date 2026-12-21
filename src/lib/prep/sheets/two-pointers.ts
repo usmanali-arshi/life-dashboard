@@ -36,6 +36,12 @@ export const twoPointers: PatternSheet = {
       id: 'A',
       label: 'Converge on a target sum',
       when: 'Two Sum II, Valid Palindrome (same shape, comparison instead of sum).',
+      say: [
+        'The array is sorted, so I put one pointer at each end and let the current sum tell me which one to move.',
+        'If the sum is too small I move left rightward, because on an ascending array that is the only move that raises it. Too big and I move right leftward.',
+        'Each move permanently discards a candidate, and that is safe: if the largest value cannot carry left to the target, nothing can, so left is finished.',
+        'The pointers meet once every pair has been eliminated, so this is a single pass, O(n) after the sort.',
+      ],
       code: `def two_sum(nums, target):          # nums is SORTED
     left, right = 0, len(nums) - 1
     while left < right:
@@ -52,6 +58,12 @@ export const twoPointers: PatternSheet = {
       id: 'B',
       label: 'k-sum: fix one index, two-pointer the rest',
       when: '3Sum, 3Sum Closest, 4Sum (nest one more loop).',
+      say: [
+        'I sort first, then fix the smallest element and reduce what is left to the two-sum I just wrote. That is n outer steps times a linear scan, so O(n squared).',
+        'Two early exits worth saying: once the fixed value is positive no triplet can reach zero, and a fixed value equal to the previous one would regenerate the same triplets.',
+        'Left and right get reset inside the outer loop, for every i. Hoisting them out is the bug that makes iteration two search a stale window.',
+        'On a hit I record it, move both pointers, then skip duplicates on the left. Two dedup checks is all I need: fixing i and left pins the third value, so right cannot produce a new triplet on its own.',
+      ],
       code: `def three_sum(nums):
     nums.sort()                                   # precondition for everything below
     result = []
@@ -80,6 +92,12 @@ export const twoPointers: PatternSheet = {
       id: 'C',
       label: 'Maximize over endpoints (width vs height)',
       when: 'Container With Most Water.',
+      say: [
+        'Area is the shorter of the two lines times the distance between them, so I start at the widest pair and work inward.',
+        'Every move costs width, so the only route to a bigger area is a taller minimum.',
+        'The shorter line caps the area no matter what it is paired with, so the container I am looking at is already its best one and I can discard it. That makes the move deterministic: always advance the shorter side.',
+        'One pass, O(n), and deliberately no sorting, because sorting destroys the positions the width depends on.',
+      ],
       code: `def max_area(heights):
     left, right = 0, len(heights) - 1
     best = 0
@@ -97,6 +115,13 @@ export const twoPointers: PatternSheet = {
       id: 'D',
       label: 'Batch counting under a threshold',
       when: 'Valid Triangle Number, 3Sum Smaller.',
+      say: [
+        'On a sorted triple only one inequality can fail, the two smallest against the largest, so I check that one and nothing else.',
+        'I fix the largest side in the outer loop, running downward, and two-pointer the prefix underneath it.',
+        'When left and right clear the bar, every index between them clears it too, because the array is sorted. So I add right minus left in one go and pull right in.',
+        'That batching is the whole reason this is O(n squared) and not O(n cubed). Counting one pair at a time also skips most of the valid pairs entirely.',
+        'If the pair fails, the left value is too small for every partner it has left, so left moves up.',
+      ],
       code: `def triangle_number(nums):
     nums.sort()
     count = 0
@@ -115,6 +140,12 @@ export const twoPointers: PatternSheet = {
       id: 'E',
       label: 'Settle-one-index sweep with running maxes',
       when: 'Trapping Rain Water.',
+      say: [
+        'Water over a bar is the smaller of the tallest bar to its left and the tallest to its right, minus its own height. Smaller, because water spills over the lower wall.',
+        'Rather than precompute both prefix arrays I carry a running max from each end and always advance the side whose running max is smaller.',
+        'That is the key argument: if left_max is at most right_max, then the true maximum to the right of left is at least right_max, so left_max is the binding constraint and I can finalise this index now without seeing the rest.',
+        'Every index either raises a wall or collects water, once. O(n) time and O(1) space, which is the improvement over the prefix-array version.',
+      ],
       code: `def trap(height):
     left, right = 0, len(height) - 1
     left_max, right_max = 0, 0
@@ -139,6 +170,12 @@ export const twoPointers: PatternSheet = {
       id: 'F',
       label: 'Same-direction read / write (in-place filter)',
       when: 'Remove Element, Remove Duplicates from Sorted Array, Move Zeroes.',
+      say: [
+        'Both pointers move the same direction here, so nothing converges. Read scans every element, write marks where the next keeper goes.',
+        'The invariant is that everything before write is final, and read is never behind write, so I can never overwrite something I have not read yet.',
+        'For the dedup variant I compare against the value at write minus one, the last value I kept, not the last value I looked at.',
+        'I return write, which is the length of the valid prefix. O(n) time, in place.',
+      ],
       code: `def remove_element(nums, val):
     write = 0
     for read in range(len(nums)):
@@ -160,6 +197,12 @@ def remove_duplicates(nums):                      # nums is SORTED
       id: 'G',
       label: 'Merge sorted arrays, filling from the back',
       when: 'Merge Sorted Array (nums1 has m real values then n empty slots).',
+      say: [
+        'The spare room in nums1 is at the end, so I fill from the back. Merging forward would overwrite values in nums1 that I have not read yet.',
+        'Three pointers: the last real value in nums1, the last value in nums2, and the last slot overall.',
+        'I loop on j alone, because if nums2 runs out first the remaining nums1 values are already sorted and already in place. That is why there is no cleanup loop.',
+        'The i is at least zero check has to come first in that condition, or a negative index silently wraps to the end of the array.',
+      ],
       code: `def merge(nums1, m, nums2, n):
     i, j, k = m - 1, n - 1, m + n - 1
     while j >= 0:                                 # only nums2 can be left over
@@ -176,6 +219,12 @@ def remove_duplicates(nums):                      # nums is SORTED
       id: 'H',
       label: 'Three-way partition (Dutch national flag)',
       when: 'Sort Colors, partition around a pivot.',
+      say: [
+        'Three regions and one unknown gap: zeros below low, ones from low up to mid, twos above high, and everything from mid to high still unexamined.',
+        'I classify the value at mid in one pass. A zero swaps down to low and both pointers advance. A one is already in the right region, so only mid advances.',
+        'A two swaps up to high and mid does not move, because the value that came back from the high end has never been looked at. That asymmetry is the problem.',
+        'Loop while mid is at most high. One pass, O(n), constant space, and no counting pass.',
+      ],
       code: `def sort_colors(nums):
     low, mid, high = 0, 0, len(nums) - 1
     while mid <= high:

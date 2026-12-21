@@ -32,6 +32,12 @@ export const dfs: PatternSheet = {
       id: 'A',
       label: 'Postorder aggregate with a nonlocal side metric',
       when: 'Binary Tree Tilt, and the family: diameter, max path sum.',
+      say: [
+        'The metric at a node needs results from both children, so it cannot be computed on the way down. That forces postorder: recurse left, recurse right, then combine.',
+        'Two different things are flowing here, and I separate them out loud: the aggregate I return to my parent, and the running total I accumulate on the side.',
+        'The total is nonlocal rather than a parameter, because an int parameter is copied into each frame and the caller never sees the update.',
+        'The null case returns the identity for the aggregate, which is zero here. O(n) time, O(h) stack.',
+      ],
       code: `def calculate_tilt(root):
     total = 0
 
@@ -52,6 +58,12 @@ export const dfs: PatternSheet = {
       id: 'B',
       label: 'Postorder returning a tuple (no nonlocal)',
       when: 'Same problems as A when you would rather not mutate closure state.',
+      say: [
+        'Same shape without mutating closure state: every call returns a pair, the aggregate for the parent and the running metric.',
+        'I unpack both children, combine, and hand a new pair upward.',
+        'I subtract what the recursive calls returned, never the child nodes themselves, which would be a type error.',
+        'I would reach for this version if they push back on the nonlocal. Same O(n).',
+      ],
       code: `def calculate_tilt(root):
     def dfs(node):
         if node is None:
@@ -68,6 +80,12 @@ export const dfs: PatternSheet = {
       id: 'C',
       label: 'Backtracking path, snapshot on save',
       when: 'Path Sum II, subsets, permutations, combination sum, word search.',
+      say: [
+        'One mutable path, appended on the way in and popped on the way out, so it always holds the current root-to-node path.',
+        'When the saving condition fires I append a copy of the path, not the path itself. Appending the reference means every saved entry ends up pointing at the same list, which is empty by the time the traversal finishes.',
+        'The pop is the backtrack, and it goes after both recursive calls so siblings start from the correct state.',
+        'O(n) nodes times the cost of copying a path.',
+      ],
       code: `def path_sum(root, target):
     result = []
 
@@ -89,6 +107,13 @@ export const dfs: PatternSheet = {
       id: 'D',
       label: 'Grid / graph DFS, mark on entry (flood fill)',
       when: 'Flood Fill, islands, any connected-region problem. Also graph copy.',
+      say: [
+        'I capture the original colour before writing anything, because that value is what defines the region.',
+        'I mark on entry, before exploring, so a cell cannot be re-entered through a neighbour.',
+        'The guard is already visited or not the start colour, return. Comparing against the target colour instead lets the fill leak past the boundary.',
+        'The visited set also makes the case where the new colour equals the old one terminate instead of looping forever.',
+        'Bounds check before recursing. O(rows times columns).',
+      ],
       code: `def flood_fill(image, sr, sc, color):
     rows, cols = len(image), len(image[0])
     start = image[sr][sc]                             # record the ORIGINAL colour first
@@ -113,6 +138,12 @@ export const dfs: PatternSheet = {
       id: 'E',
       label: 'Border-outward search with a sentinel (Surrounded Regions)',
       when: 'Anything asking whether a region touches the edge.',
+      say: [
+        'The question is really which regions touch the border, so I search inward from the border instead of outward from every region. Starting a DFS at each region tells me nothing, because no cell knows whether its component reached an edge.',
+        'I write a sentinel character on everything reachable from the edge. That one write does two jobs: it blocks re-entry the way a visited set would, and it tags the cell as safe for the final pass.',
+        'Then one sweep flips the leftover open cells, which were never reached and are therefore enclosed, and restores the sentinels.',
+        'O(rows times columns), with no extra set.',
+      ],
       code: `def solve(grid):
     if not grid or not grid[0]:
         return grid
@@ -146,6 +177,12 @@ export const dfs: PatternSheet = {
       id: 'F',
       label: 'Two-source reachability, then intersect (Pacific Atlantic)',
       when: 'Two targets, answer is cells that reach both.',
+      say: [
+        'Two reachability sets, one per ocean, and the answer is their intersection.',
+        'Water flows downhill, so I invert it and search upward from each coast: I move to a neighbour only when it is at least as high as where I am.',
+        'Pacific is the left and top edges, Atlantic is the right and bottom. I say that before writing the loops, because the copy-paste slip is passing the wrong set into one of them.',
+        'Marking on entry makes each cell visited at most once per ocean, so O(rows times columns).',
+      ],
       code: `def pacific_atlantic(grid):
     if not grid or not grid[0]:
         return []
@@ -176,6 +213,12 @@ export const dfs: PatternSheet = {
       id: 'G',
       label: 'Valid tree: edge count, then one DFS',
       when: 'Graph Valid Tree.',
+      say: [
+        'A tree on n nodes has exactly n minus one edges, so I check the edge count first and can reject immediately without touching the graph.',
+        'With the count fixed, connectivity is the only thing left: n minus one edges plus connected forces acyclic, because any cycle would leave some node unreachable.',
+        'So I build the adjacency list, run one DFS from node zero, and compare the visited count to n.',
+        'O(n plus e). The alternative, counting components and checking for one, works but adds bookkeeping for the same answer.',
+      ],
       code: `def valid_tree(n, edges):
     if len(edges) != n - 1:
         return False                                  # a tree on n nodes has exactly n-1 edges
