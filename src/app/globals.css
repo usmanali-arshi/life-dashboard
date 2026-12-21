@@ -906,3 +906,154 @@ a { color: inherit; }
 .fab svg { width: 26px; height: 26px; }
 .fab:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 3px; }
 @media (max-width: 760px) { .fab { display: inline-flex; } }
+
+/* ------------------------------------------------------------------ prep */
+/* Cheat sheets are read on a phone ten minutes before a call, so the page is
+   built for scanning: one column, generous spacing between cards, and a clear
+   rank between the three kinds of content inside a template — the narration
+   you recite, the code you reconstruct from it, and the footnote you only
+   read while studying. */
+
+.prepsheet { display: flex; flex-direction: column; gap: 16px; }
+.prepsheet > .card { padding: 22px; }
+
+.prep-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 18px; }
+.prep-src { font-size: 13px; color: var(--accent); text-decoration: none; }
+.prep-src:hover { text-decoration: underline; }
+
+.prep-group { margin: 26px 0 12px; font-size: 13px; font-weight: 620;
+  letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+.prep-card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 620; letter-spacing: -0.01em; }
+.prep-card { text-decoration: none; color: inherit; display: block;
+  transition: border-color 120ms, transform 120ms; }
+.prep-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.prep-card-sub { margin: 0 0 10px; font-size: 13px; color: var(--text-secondary); }
+.prep-card-age { margin: 10px 0 0; font-size: 12px; color: var(--text-muted); }
+
+/* ---- shared text rhythm inside a sheet */
+.prepsheet p { font-size: 14.5px; line-height: 1.65; color: var(--text-secondary); }
+.prepsheet h3 { font-size: 15px; font-weight: 620; letter-spacing: -0.01em;
+  color: var(--text-primary); }
+.prepsheet ul, .prepsheet ol { margin: 0; padding-left: 20px; }
+.prepsheet li { font-size: 14.5px; line-height: 1.6; color: var(--text-secondary);
+  margin-bottom: 6px; }
+.prepsheet li:last-child { margin-bottom: 0; }
+.prepsheet code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em; }
+.prepsheet :not(pre) > code { background: var(--surface-2); border-radius: 4px;
+  padding: 1px 5px; color: var(--text-primary); }
+
+.prepsheet pre {
+  margin: 0; padding: 14px 16px; overflow-x: auto;
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 12.5px; line-height: 1.6; color: var(--text-primary);
+  -webkit-overflow-scrolling: touch;
+}
+.prepsheet pre code { background: none; padding: 0; font-size: inherit; }
+
+/* ---- templates */
+/* Each template is its own hairline-separated block. The id is a badge, not a
+   prefix glued to the label — run them together and "D" reads as part of the
+   first word. */
+.prep-tpl { padding-top: 20px; margin-top: 20px; border-top: 1px solid var(--border); }
+.prep-tpl:first-of-type { padding-top: 0; margin-top: 0; border-top: 0; }
+.prep-tpl > h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; }
+.prep-tpl-id {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 auto; min-width: 24px; height: 24px; padding: 0 6px;
+  border-radius: 7px; background: var(--accent-soft); color: var(--accent);
+  font-size: 12px; font-weight: 700; letter-spacing: 0.01em;
+}
+.prep-tpl-label { min-width: 0; }
+.prep-tpl-when { margin: 0 0 12px; font-size: 13px; color: var(--text-muted); }
+
+/* ---- narration */
+/* The block to memorise, so it gets the accent rail and sits ABOVE the code. */
+.prep-say {
+  margin: 0 0 12px; padding: 14px 16px 14px 18px;
+  background: var(--accent-soft); border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+.prep-say h4 {
+  margin: 0 0 10px; font-size: 11.5px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent);
+}
+.prep-say ol { padding-left: 18px; }
+.prep-say li { color: var(--text-primary); margin-bottom: 8px; }
+.prep-say li::marker { color: var(--accent); font-weight: 600; }
+
+.prep-note { margin: 12px 0 0; font-size: 13.5px; color: var(--text-muted); }
+.prep-cx { margin: 20px 0 0; padding-top: 14px; border-top: 1px solid var(--border);
+  font-size: 13.5px; color: var(--text-secondary); }
+.prep-cx strong { color: var(--text-primary); }
+
+/* ---- routing table */
+.prep-route-lead { margin: -6px 0 14px; font-size: 13px; color: var(--text-muted); }
+.prep-routes { display: flex; flex-direction: column; gap: 2px; }
+.prep-route { display: flex; gap: 12px; align-items: flex-start;
+  padding: 10px; border-radius: var(--radius-sm); }
+.prep-route:nth-child(odd) { background: var(--surface-2); }
+.prep-route-id {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 auto; min-width: 24px; height: 24px; padding: 0 6px;
+  border-radius: 7px; background: var(--accent-soft); color: var(--accent);
+  font-size: 12px; font-weight: 700;
+}
+.prep-route-sig { font-size: 14px; font-weight: 560; color: var(--text-primary); }
+.prep-route-why { margin-top: 2px; font-size: 13px; color: var(--text-secondary); }
+
+/* ---- derivation steps */
+.prep-steps { padding-left: 22px; display: flex; flex-direction: column; gap: 18px; }
+.prep-steps > li { margin: 0; }
+.prep-steps h3 { margin: 0 0 6px; }
+.prep-steps p { margin: 0 0 10px; }
+
+/* ---- toned sections */
+.prep-sec { padding: 16px 18px; border-radius: var(--radius-sm);
+  background: var(--surface-2); }
+.prep-sec + .prep-sec { margin-top: 12px; }
+.prep-sec h3 { margin: 0 0 10px; }
+.prep-sec.is-good { background: color-mix(in srgb, var(--good) 9%, transparent);
+  box-shadow: inset 3px 0 0 var(--good); }
+.prep-sec.is-warn { background: color-mix(in srgb, var(--critical) 9%, transparent);
+  box-shadow: inset 3px 0 0 var(--critical); }
+.card.prep-sec { background: var(--surface-1); }
+
+/* ---- design-sheet pieces */
+.prep-gist p { margin: 0 0 8px; font-size: 15.5px; color: var(--text-primary); }
+.prep-gist p:last-child { margin-bottom: 0; }
+.prep-numbers { display: grid; gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.prep-num-v { font-size: 20px; font-weight: 680; letter-spacing: -0.02em;
+  color: var(--text-primary); }
+.prep-num-l { margin-top: 2px; font-size: 12.5px; color: var(--text-muted); }
+.prep-trade + .prep-trade { margin-top: 16px; padding-top: 16px;
+  border-top: 1px solid var(--border); }
+.prep-trade h3 { margin: 0 0 8px; }
+.prep-trade-sides { display: grid; gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.prep-trade-sides p { margin: 0; padding: 10px 12px; background: var(--surface-2);
+  border-radius: var(--radius-sm); font-size: 13.5px; }
+.prep-trade-sides span { display: inline-block; margin-right: 8px; font-weight: 700;
+  color: var(--accent); }
+.prep-pick { margin: 10px 0 0; font-size: 13.5px; }
+.prep-pick strong { color: var(--text-primary); }
+.prep-qa > div { padding: 12px 0; border-top: 1px solid var(--border); }
+.prep-qa > div:first-child { border-top: 0; padding-top: 0; }
+.prep-qa dt { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.prep-qa dd { margin: 4px 0 0; font-size: 14px; line-height: 1.6;
+  color: var(--text-secondary); }
+
+/* ---- problem list */
+.prep-prob { display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
+.prep-prob:first-child { border-top: 0; padding-top: 0; }
+.prep-prob-name { font-size: 14.5px; font-weight: 560; color: var(--text-primary); }
+.prep-prob-twist { margin-top: 2px; font-size: 13px; color: var(--text-secondary); }
+
+@media (max-width: 760px) {
+  .prepsheet > .card { padding: 16px; }
+  .prepsheet pre { font-size: 11.5px; padding: 12px; }
+  .prep-say { padding: 12px 12px 12px 14px; }
+}

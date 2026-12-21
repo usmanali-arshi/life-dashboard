@@ -30,6 +30,12 @@ export const graphs: PatternSheet = {
       id: 'A',
       label: "Kahn's topological sort (BFS on indegree)",
       when: 'Course Schedule I/II, build order, cycle detection in a directed graph.',
+      say: [
+        'I count prerequisites per node and keep a queue of everything that currently has zero left.',
+        'Popping a node means it can be safely ordered, so I decrement only the edges going out of it and enqueue anything that just hit zero.',
+        'That restriction matters: looping over the whole edge list inside the loop decrements edges from nodes that are not ready yet, and cycles slip through undetected.',
+        'If the output has fewer than n nodes, the rest are stuck in a cycle. Course Schedule I returns that boolean, Course Schedule II returns the order itself. O(n plus e).',
+      ],
       code: `from collections import deque
 
 def can_finish(n, prerequisites):
@@ -56,6 +62,12 @@ def can_finish(n, prerequisites):
       id: 'B',
       label: 'Dijkstra (sum or max)',
       when: 'Non-negative weights. Swap + for max() for minimum-effort / bottleneck problems.',
+      say: [
+        'Weights are non-negative, so a min-heap keyed on cost hands me nodes in order of final distance, and the first time I pop the destination that cost is optimal.',
+        'I push the same tuple shape every time, cost first, so the heap orders by what I care about.',
+        'I do not delete stale heap entries. I skip them by checking the popped cost against the best known distance, which is lazy deletion and keeps the code short.',
+        'O(e log v). For a bottleneck or minimum-effort variant I swap the sum for a max and everything else stands.',
+      ],
       code: `import heapq
 
 def dijkstra(n, graph, src, dst):          # graph[u] = [(v, w), ...]
@@ -80,6 +92,12 @@ def dijkstra(n, graph, src, dst):          # graph[u] = [(v, w), ...]
       id: 'C',
       label: 'Bellman-Ford with k+1 rounds (k stops)',
       when: 'Cheapest Flights Within K Stops. The default interview answer.',
+      say: [
+        'k stops means at most k plus one edges, so I relax every edge k plus one times and the round count enforces the constraint directly. That is why I would choose this over Dijkstra here: the limit is on edge count, not on cost.',
+        "Each round reads the previous round's distances and writes into a copy.",
+        'Without the copy, one round can chain several flights together and silently break the stop limit, which is the failure that passes the sample and fails the tests.',
+        'O(k times e).',
+      ],
       code: `def cheapest(n, flights, src, dst, k):
     prices = [float('inf')] * n
     prices[src] = 0
@@ -96,6 +114,12 @@ def dijkstra(n, graph, src, dst):          # graph[u] = [(v, w), ...]
       id: 'D',
       label: 'Floyd-Warshall (all pairs)',
       when: 'Find the City With the Smallest Number of Neighbors, any all-pairs question with small n.',
+      say: [
+        'All-pairs with a small n, so I let every node take a turn as an intermediate.',
+        'k is the outermost loop and that order is the correctness argument: by the time k is used as an intermediate, every path through earlier intermediates is already settled.',
+        'Initialise the diagonal to zero, fill in the direct edges, and leave everything else infinite. For an undirected graph I set both directions.',
+        'O(n cubed), which is fine up to a few hundred nodes and far simpler than running Dijkstra from every source.',
+      ],
       code: `def all_pairs(n, edges):
     dist = [[float('inf')] * n for _ in range(n)]   # * n INSIDE the brackets
     for i in range(n):

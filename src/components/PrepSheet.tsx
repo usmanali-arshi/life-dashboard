@@ -43,6 +43,7 @@ export function PrepSheet({ sheet }: { sheet: Sheet }) {
         )}
       </div>
 
+      <div className="prepsheet">
       {sheet.kind === 'design' ? (
         <>
           <section className="card prep-gist">
@@ -127,9 +128,17 @@ export function PrepSheet({ sheet }: { sheet: Sheet }) {
               <div className="prep-tpl" key={t.label}>
                 <h3>
                   {t.id && <span className="prep-tpl-id">{t.id}</span>}
-                  {t.label}
+                  <span className="prep-tpl-label">{t.label}</span>
                 </h3>
                 {t.when && <p className="prep-tpl-when">{t.when}</p>}
+                {/* Narration first, code second. The order is the point: this is
+                    the part to recall under pressure, and the code falls out of it. */}
+                {t.say && t.say.length > 0 && (
+                  <div className="prep-say">
+                    <h4>Say this while you write it</h4>
+                    <ol>{t.say.map((line, i) => <li key={i}>{line}</li>)}</ol>
+                  </div>
+                )}
                 <pre><code>{t.code}</code></pre>
                 {t.note && <p className="prep-note">{t.note}</p>}
               </div>
@@ -178,6 +187,7 @@ export function PrepSheet({ sheet }: { sheet: Sheet }) {
           </section>
         </>
       )}
+      </div>
     </>
   );
 }

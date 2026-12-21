@@ -28,6 +28,12 @@ export const matrix: PatternSheet = {
       id: 'A',
       label: 'Spiral — four boundaries (the one to memorise)',
       when: 'Default answer. O(1) extra space, input unchanged.',
+      say: [
+        'Four boundaries, top bottom left right, and I peel one edge at a time, tightening that boundary straight after.',
+        'The loop runs while top is at most bottom and left is at most right, which is exactly while an unvisited cell remains.',
+        'The two inner checks are the whole trick: after the top row and right column are consumed, a single remaining row or column would otherwise be walked a second time, backwards.',
+        'O(m times n) time, O(1) extra space, input untouched. I would trace it on a single row and a single column, since those are the cases the checks exist for.',
+      ],
       code: `def spiral_order(matrix):
     res = []
     if not matrix:
@@ -57,6 +63,11 @@ export const matrix: PatternSheet = {
       id: 'B',
       label: 'Spiral — deque peeling',
       when: 'Short and readable, but it destroys the input.',
+      say: [
+        'Same traversal expressed as peeling. The outer deque is the rows, left end being the top, and each inner deque is the numbers in a row, left end being the left.',
+        'Popping a whole row gives back a list, so that one extends the result. Popping one number from each row gives a scalar, so those append.',
+        'It reads better, but it destroys the input, so I would only offer it if mutating the matrix is acceptable.',
+      ],
       code: `from collections import deque
 
 def spiral_order(matrix):
@@ -78,6 +89,12 @@ def spiral_order(matrix):
     {
       id: 'C',
       label: 'Rotate 90° clockwise in place',
+      say: [
+        'A clockwise rotation is a transpose followed by reversing each row. I say the decomposition first, because that is the insight and the rest is mechanical.',
+        'The transpose swaps across the diagonal, and the inner loop starts at i plus one so each pair is swapped exactly once. Starting at zero swaps every pair twice and leaves the matrix unchanged.',
+        'Counter-clockwise is the same transpose, then reverse the order of the rows instead of each row.',
+        'In place, O(n squared) time, O(1) space.',
+      ],
       code: `def rotate(m):
     n = len(m)
     for i in range(n):                 # transpose: swap across the diagonal
@@ -90,6 +107,12 @@ def spiral_order(matrix):
     {
       id: 'D',
       label: 'Search a fully sorted matrix',
+      say: [
+        'Each row is sorted and every row starts after the previous one ends, so the whole matrix is one sorted sequence and I can binary search it directly.',
+        'I treat the index as flat and convert at the point of use: row is index divided by the column count, column is index modulo the column count. Divide by columns, not rows.',
+        'O(log of m times n).',
+        'If instead the rows and columns are each sorted but the grid is not one run, that is a different problem: start at the top-right corner and step left or down, which is O(m plus n).',
+      ],
       code: `def search(matrix, target):
     rows, cols = len(matrix), len(matrix[0])
     lo, hi = 0, rows * cols - 1

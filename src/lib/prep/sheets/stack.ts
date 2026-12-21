@@ -35,6 +35,13 @@ export const stack: PatternSheet = {
       id: 'A',
       label: 'Matching pairs',
       when: 'Valid Parentheses, Valid Tags. The stack holds characters — no indexes needed.',
+      say: [
+        'The stack holds openers I have seen but not yet closed, and the most recent one has to close first. That is LIFO, which is what makes a stack the right structure rather than a counter.',
+        'A counter only works for one bracket type. With three types I need to know which one is on top.',
+        'I key the map from closer to opener, because the closer is the character in hand when I need the lookup.',
+        'On a closer there are two failure modes and I need both: an empty stack means nothing is open, and a mismatched top means the wrong thing is open.',
+        'At the end I return whether the stack is empty, since leftovers are unclosed openers. One pass, O(n) time and space.',
+      ],
       code: `def isValid(s):
     stack = []
     pairs = {")": "(", "}": "{", "]": "["}     # closer -> opener
@@ -53,6 +60,13 @@ export const stack: PatternSheet = {
       id: 'B',
       label: 'Nested context — park and resume',
       when: 'Decode String, nested tag expansion. Anything where an inner result folds back into an outer one.',
+      say: [
+        'The stack parks the context I was in the middle of when a nested one interrupted me.',
+        'At an open bracket I push the string built so far and its repeat count, then reset to a fresh inner context.',
+        'At a close bracket I pop in mirror order, count first and then the outer string, and fold the finished inner result into it.',
+        'Digits accumulate as num times ten plus the digit, so multi-digit counts work.',
+        'One pass over the input, and the cost is linear in the size of the output.',
+      ],
       code: `def decodeString(s):
     stack = []                # parked (outer_string, outer_count) pairs
     curr, num = "", 0
@@ -78,6 +92,13 @@ export const stack: PatternSheet = {
       id: 'C',
       label: 'Monotonic stack — one answer per element',
       when: 'Next Greater Element, Daily Temperatures, Buildings With an Ocean View.',
+      say: [
+        'I keep indexes of elements that are still waiting for an answer, and the stack stays decreasing in value.',
+        "When the incoming element is bigger than the top, it is that element's answer, so I pop and write. It can be the answer for several stacked elements at once, which is why it is a while.",
+        'Indexes, not values, because I need them to write into the result array and to measure distance.',
+        'The monotonic invariant is the argument for correctness: if the incoming value is not bigger than the top, it cannot be bigger than anything buried under it either.',
+        'Anything still on the stack at the end never found an answer, which is what the minus one pre-fill is for. Each index is pushed and popped once, so O(n).',
+      ],
       code: `def next_greater(nums):
     n = len(nums)
     result = [-1] * n        # default: never found one
@@ -98,6 +119,13 @@ export const stack: PatternSheet = {
       id: 'D',
       label: 'Monotonic + width — both boundaries at once',
       when: 'Largest Rectangle, Maximal Rectangle, Trapping Rain Water. THE hard-tier template.',
+      say: [
+        'For each bar I want the widest rectangle whose height is that bar, which means I need the first shorter bar on each side of it.',
+        'The reframe is the insight: instead of searching rectangles, I ask one independent question per bar and take the max.',
+        'At the moment I pop an index, both boundaries are available for free. The incoming bar is the first shorter one on the right, and whatever is underneath on the stack is the first shorter one on the left.',
+        'Width is i minus the new top minus one, because both of those boundaries are exclusive.',
+        'Two sentinels delete every edge case: minus one at the bottom of the stack means there is nothing shorter to the left, and an appended zero bar is shorter than everything, so the final iteration drains the stack and no cleanup loop is needed. O(n).',
+      ],
       code: `def largestRectangleArea(heights):
     stack = [-1]              # sentinel: the left wall
     best = 0
@@ -117,6 +145,12 @@ export const stack: PatternSheet = {
       id: 'E',
       label: 'Sentinel index as a base marker',
       when: 'Longest Valid Parentheses. The stack bottom is a position, not a symbol.',
+      say: [
+        'The length of a valid run is the current index minus the position just before the run starts, so this stack holds indexes rather than characters.',
+        'I seed it with minus one so a run that starts at index zero measures correctly, and the whole-string case comes out arithmetically.',
+        'On a closer I pop first and ask afterwards. If the stack is now empty, this closer is unmatched and becomes the new base; otherwise the top is the last unmatched position and the length is i minus it.',
+        'Popping before checking is what collapses two branches into one shape. One pass, O(n).',
+      ],
       code: `def longestValidParentheses(s):
     stack = [-1]              # base of the current valid run
     best = 0
@@ -138,6 +172,12 @@ export const stack: PatternSheet = {
       id: 'F',
       label: 'Expression evaluation',
       when: 'Basic Calculator I & II, Evaluate Reverse Polish Notation.',
+      say: [
+        'For postfix the stack holds operands, and an operator pops two. Order matters: the first pop is the right operand, so subtraction and division need it the right way round.',
+        'For infix with precedence and no parentheses I defer the low-precedence work: push plus and minus as signed numbers, and resolve times and divide against the top of the stack immediately.',
+        'The final sum applies all the deferred additions, so precedence falls out without a parser.',
+        'Division is int of a over b, not floor division, because Python floors toward negative infinity and these problems truncate toward zero. Minus seven over two is minus three, not minus four.',
+      ],
       code: `# F1 - RPN: operands on the stack, an operator pops two
 def evalRPN(tokens):
     stack = []
@@ -170,6 +210,12 @@ def calculate(s):
       id: 'G',
       label: 'Stack of tuples — carry an answer per level',
       when: 'Min Stack, Max Stack, any "O(1) aggregate alongside push/pop".',
+      say: [
+        'Each entry carries the answer for the stack as it existed when that entry was pushed, so the current minimum is always sitting on top.',
+        "Push computes the min of the new value and the current top's min, which is O(1).",
+        'Pop needs no recomputation at all, because the entry underneath already stores the answer for its own era. That is what beats rescanning on getMin.',
+        'All four operations are O(1), at O(n) space. The same idea powers the parenthesised calculator, where I push the result so far and the sign before descending.',
+      ],
       code: `class MinStack:
     def __init__(self):
         self.stack = []                     # (value, min_at_or_below)
@@ -187,6 +233,12 @@ def calculate(s):
       id: 'H',
       label: 'Mutual destruction',
       when: 'Asteroid Collision, Remove All Adjacent Duplicates, Backspace String Compare.',
+      say: [
+        'A collision only happens in one geometry: the incoming one moves left and the top of the stack moves right. Everything else just gets pushed.',
+        'Three outcomes per collision, so I carry an explicit alive flag: the incoming one wins and I keep popping, both die, or the incoming one dies and is never pushed.',
+        'The flag is there because a plain while loop cannot express stop pushing this element at all.',
+        'Each element is pushed and popped at most once, so O(n).',
+      ],
       code: `def asteroidCollision(asteroids):
     stack = []
     for a in asteroids:
