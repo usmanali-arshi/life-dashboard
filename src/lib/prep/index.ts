@@ -1,5 +1,6 @@
 import { apiDesign } from './sheets/api-design';
 import { dbIndexing } from './sheets/db-indexing';
+import { numbersToKnow } from './sheets/numbers-to-know';
 import { caching } from './sheets/caching';
 import { dataModeling } from './sheets/data-modeling';
 import { deliveryFramework } from './sheets/delivery-framework';
@@ -32,6 +33,7 @@ export const SHEETS: Sheet[] = [
   dbIndexing,
   caching,
   sharding,
+  numbersToKnow,
   systemDesignFeedback,
   instagramFeed,
   slidingWindow,
