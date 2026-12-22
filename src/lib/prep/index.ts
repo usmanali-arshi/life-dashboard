@@ -18,6 +18,9 @@ import { graphs } from './sheets/graphs';
 import { mockFeedback } from './sheets/mock-feedback';
 import { dfs } from './sheets/dfs';
 import { twoPointers } from './sheets/two-pointers';
+import { binarySearch } from './sheets/binary-search';
+import { heap } from './sheets/heap';
+import { linkedList } from './sheets/linked-list';
 import type { Sheet, SheetKind } from './types';
 
 /**
@@ -47,6 +50,9 @@ export const SHEETS: Sheet[] = [
   graphs,
   dfs,
   twoPointers,
+  binarySearch,
+  heap,
+  linkedList,
 ];
 
 export const KIND_LABEL: Record<SheetKind, string> = {
