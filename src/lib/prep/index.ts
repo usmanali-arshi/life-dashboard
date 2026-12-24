@@ -12,6 +12,7 @@ import { slidingWindow } from './sheets/sliding-window';
 import { dynamicProgramming } from './sheets/dynamic-programming';
 import { matrix } from './sheets/matrix';
 import { instagramFeed } from './sheets/instagram-feed';
+import { rateLimiter } from './sheets/rate-limiter';
 import { bfs } from './sheets/bfs';
 import { trie } from './sheets/trie';
 import { graphs } from './sheets/graphs';
@@ -41,6 +42,7 @@ export const SHEETS: Sheet[] = [
   contention,
   systemDesignFeedback,
   instagramFeed,
+  rateLimiter,
   slidingWindow,
   dynamicProgramming,
   stack,
