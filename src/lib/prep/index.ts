@@ -18,6 +18,7 @@ import { trie } from './sheets/trie';
 import { graphs } from './sheets/graphs';
 import { mockFeedback } from './sheets/mock-feedback';
 import { dfs } from './sheets/dfs';
+import { backtracking } from './sheets/backtracking';
 import { twoPointers } from './sheets/two-pointers';
 import { binarySearch } from './sheets/binary-search';
 import { heap } from './sheets/heap';
@@ -51,6 +52,7 @@ export const SHEETS: Sheet[] = [
   trie,
   graphs,
   dfs,
+  backtracking,
   twoPointers,
   binarySearch,
   heap,
