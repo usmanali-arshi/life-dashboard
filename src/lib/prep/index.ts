@@ -1,3 +1,4 @@
+import { networkingEssentials } from './sheets/networking-essentials';
 import { apiDesign } from './sheets/api-design';
 import { dbIndexing } from './sheets/db-indexing';
 import { numbersToKnow } from './sheets/numbers-to-know';
@@ -33,6 +34,7 @@ import type { Sheet, SheetKind } from './types';
 export const SHEETS: Sheet[] = [
   mockFeedback,
   deliveryFramework,
+  networkingEssentials,
   apiDesign,
   dataModeling,
   dbIndexing,
