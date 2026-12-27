@@ -23,6 +23,7 @@ import { twoPointers } from './sheets/two-pointers';
 import { binarySearch } from './sheets/binary-search';
 import { heap } from './sheets/heap';
 import { linkedList } from './sheets/linked-list';
+import { intervals } from './sheets/intervals';
 import type { Sheet, SheetKind } from './types';
 
 /**
@@ -57,6 +58,7 @@ export const SHEETS: Sheet[] = [
   binarySearch,
   heap,
   linkedList,
+  intervals,
 ];
 
 export const KIND_LABEL: Record<SheetKind, string> = {
