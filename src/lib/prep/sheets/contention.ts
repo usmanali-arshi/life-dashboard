@@ -7,7 +7,7 @@ export const contention: DesignSheet = {
   source: 'Hello Interview — Patterns',
   sourceUrl: 'https://www.hellointerview.com/learn/system-design/patterns/dealing-with-contention',
   tags: ['system-design', 'contention', 'locking', 'concurrency', 'transactions'],
-  updated: '2026-12-21',
+  updated: '2026-12-28',
 
   gist: [
     'Every problem on this page is one bug: a lost update. Read, decide, write, with a gap in the middle where someone else reads the value you are about to invalidate. Both requests think they won the same seat.',
@@ -106,6 +106,19 @@ export const contention: DesignSheet = {
         'YELP / REVIEWS → OCC with a version column when concurrent reviews update a business average rating.',
         'BANKING / PAYMENTS → pessimistic locking or OCC while the money stays in one database. Once a transfer spans services or shards it stops being contention and becomes a distributed transaction (Multi-step Processes).',
         'Lines that land, said before you are asked: "multiple bidders compete for the same item, so I will use OCC with the current high bid as my version", or "I will reserve the seat for ten minutes so users do not lose it after entering payment".',
+      ],
+    },
+    {
+      heading: 'Which requirement forces this choice',
+      tone: 'good',
+      points: [
+        'DO NOT PICK BY STRENGTH. Pick the weakest technique the requirement allows, and be able to say which requirement escalated it. The escalation question to ask yourself: what specifically breaks if I use the cheaper one? If the answer is "nothing," you have over-engineered — the most common failure here.',
+        'INVARIANT FITS ONE ROW\u2019S WHERE CLAUSE ("seats > 0", "stock > 0") → CONDITIONAL WRITE. Nothing weaker works because SELECT-then-UPDATE leaves a gap between read and write, unsafe at any speed. Nothing stronger is justified because a lock serializes buyers who would never have conflicted — you pay queueing for nothing.',
+        'SEVERAL ROWS OR TABLES MUST MOVE TOGETHER ON GENUINELY HOT DATA → PESSIMISTIC LOCK. A conditional write cannot span rows, and optimistic concurrency would thrash on a guaranteed-hot row. A distributed lock is not justified: one database already gives you the guarantee without a network dependency.',
+        'READ-HEAVY, CONFLICTS RARE, SILENT CORRUPTION UNACCEPTABLE → OPTIMISTIC CONCURRENCY with a bounded retry. Nothing weaker detects a concurrent writer at all. Pessimistic is not justified because it blocks the 99% of readers who would never have collided.',
+        'CRITICAL SECTION SPANS SERVICES OR DATA STORES → DISTRIBUTED LOCK, with a mandatory TTL. Nothing weaker works because no single database sees the whole invariant. This is already the heaviest option, so keep the section as small as possible.',
+        '"NEVER OVERSELL" AS A HARD BUSINESS CONTRACT → strong consistency on that path plus one of the above. Eventual consistency means the oversell happens and you reconcile afterwards. Scope CP to the contended resource only — do not let it leak into unrelated paths.',
+        'PROMPT WORDS THAT FORCE THE CONVERSATION: "last," "flash sale," "auction," "limited inventory," "one seat left," "first come first served." That is the interviewer handing you the requirement. Name the race before they ask, then name the fix.',
       ],
     },
     {

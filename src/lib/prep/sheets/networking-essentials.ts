@@ -7,7 +7,7 @@ export const networkingEssentials: DesignSheet = {
   source: 'Hello Interview — Core Concepts',
   sourceUrl: 'https://www.hellointerview.com/learn/system-design/core-concepts/networking-essentials',
   tags: ['system-design', 'networking', 'protocols', 'load-balancing', 'resilience'],
-  updated: '2026-12-26',
+  updated: '2026-12-28',
 
   gist: [
     'Scope first: networking is a deep focus in infrastructure and distributed systems interviews, and a surface topic in product and full-stack ones. For a lab FDE or applied-AI loop, know the protocol choices and the failure patterns cold, and treat packet-level detail as optional.',
@@ -89,6 +89,25 @@ export const networkingEssentials: DesignSheet = {
         'CIRCUIT BREAKERS: after a threshold of failures, stop calling the dependency and fail fast, then probe periodically (half-open) and close when it recovers. The point is to stop spending your own threads and latency budget on something that is already down, and to give it room to recover.',
         'WHERE THEY APPLY: external third-party APIs, database calls, service-to-service calls in a mesh, anything expensive enough to time out. Essentially every arrow you drew on the board.',
         'GRACEFUL DEGRADATION is the pairing that completes the answer: when the breaker is open, serve a cached or default response rather than an error, if the product allows it.',
+      ],
+    },
+    {
+      heading: 'Which requirement forces this choice',
+      tone: 'good',
+      points: [
+        'EVERY CHOICE ON THIS SHEET HAS A DEFAULT. Reach past it only when a stated requirement forces it, and name which one. The escalation question: which requirement makes the default unacceptable? If you cannot name one, you are adding a protocol or a tier for free.',
+        'NOTHING SAID ABOUT PUSH, ORDERING OR MEDIA → HTTP/REST, the default. Costs: chatty clients, over- and under-fetching.',
+        '"A LATE PACKET IS WORTHLESS" — live voice/video, game state, telemetry → UDP or QUIC. TCP retransmits a frame that arrives too late to render and head-of-line blocks everything behind it. Costs: you rebuild ordering and loss recovery yourself.',
+        'SERVER PUSHES, CLIENT DOES NOT — notifications, job progress, LLM token streams → SSE. Polling wastes a request per interval; WebSockets make you pay for stateful servers to serve a one-way need. Costs: proxies buffer it, and it is one direction only.',
+        'BOTH SIDES PUSH CONTINUOUSLY — chat, collab cursors, trading → WEBSOCKETS. SSE cannot carry client-to-server and polling cannot hit the latency. Costs: stateful servers, every deploy drops connections, your own heartbeats, cross-node fanout.',
+        'INTERNAL, HIGH-VOLUME, POLYGLOT SERVICE-TO-SERVICE → gRPC. REST pays JSON plus per-call overhead at that volume. Costs: not browser-native, so the edge needs a proxy.',
+        'REAL-TIME MEDIA BETWEEN PARTICIPANTS → WEBRTC. Relaying media through your servers adds a hop and the bandwidth bill. Costs: NAT traversal, and an SFU past a few participants.',
+        '"USERS ARE GLOBAL" PLUS A LATENCY NUMBER → CDN, then regional partitioning. A cross-region hop is 50–150 ms, which eats most consumer latency budgets on its own. Costs: every global feature now needs async replication and eventual consistency.',
+        'DATA RESIDENCY — "data must stay in region" → REGIONAL PARTITIONING with a home region per user. A global primary physically cannot satisfy it. Costs: no cross-region reads on the hot path.',
+        'WEBSOCKET CONNECTION CAPACITY IS THE CONSTRAINT → L4 LOAD BALANCER. L7 terminates and inspects, which is CPU and latency you do not need per connection. Costs: you lose path and header routing. Flip it when routing, TLS termination or retries at the edge are what is actually required → L7.',
+        'SERVICE MESH, OR A CLIENT LIBRARY THAT ALREADY KNOWS THE REGISTRY → CLIENT-SIDE LOAD BALANCING. A dedicated LB is a hop and a thing to scale. Costs: logic in every client plus membership propagation.',
+        'WHERE CANDIDATES LOSE POINTS: reaching for WebSockets when the requirement was one-way push, and for cross-region when one region plus a CDN was enough.',
+        'RETRIES ARE THE EXCEPTION — they are forced by a failure mode, not a requirement. Timeout, jittered retry, circuit breaker and graceful degradation belong on every arrow that can be slow or down. Only idempotent reads retry freely; a write retries only with an idempotency key, or you have designed a duplicate charge.',
       ],
     },
     {

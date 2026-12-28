@@ -7,7 +7,7 @@ export const numbersToKnow: DesignSheet = {
   source: 'Hello Interview — Core Concepts',
   sourceUrl: 'https://www.hellointerview.com/learn/system-design/core-concepts/numbers-to-know',
   tags: ['system-design', 'estimation', 'capacity', 'latency', 'hardware'],
-  updated: '2026-12-21',
+  updated: '2026-12-28',
 
   gist: [
     'The failure this lesson exists to prevent is OVER-engineering from stale numbers. Quoting 2015 or 2020 capacity is the clearest tell that a candidate has read books but not run systems, and it leads to premature sharding, queues nobody needed, and latency budgets inflated by an order of magnitude.',
@@ -99,6 +99,22 @@ export const numbersToKnow: DesignSheet = {
         'OVERESTIMATING SSD LATENCY. An indexed row lookup is sub-millisecond to a few milliseconds. Candidates add a cache layer to fix latency that was never slow. Caching an expensive query is still right; caching a simple indexed lookup is infrastructure for nothing.',
         'OVER-ENGINEERING FOR WRITE THROUGHPUT. 5k writes/sec gets a message queue bolted on when a well-tuned Postgres handles 20k+ simple writes/sec. What actually limits write capacity is complex multi-table transactions, write amplification from too many indexes, cascading updates, and reads competing with writes. Name those instead of the raw number.',
         'Before adding a queue, the cheaper moves are batching writes, fixing the schema and indexes, connection pooling, and async commits for anything non-critical.',
+      ],
+    },
+    {
+      heading: 'Which requirement forces this choice',
+      tone: 'good',
+      points: [
+        'THIS SHEET EXISTS TO STOP YOU ADDING INFRASTRUCTURE NOTHING ASKED FOR. Every escalation below is justified by a number you computed, not a pattern you remember. The question before every box you draw: which number I just computed forces this? If the answer is "none, this is what these systems usually have," cut it.',
+        'SHARD THE DATABASE only at > 10k write TPS, ~50 TiB, uncached reads needing < 5 ms, geo distribution, or backups becoming impractical. Until then: one primary plus read replicas with multi-AZ failover. Reaching early is the classic mistake — Yelp-sized data is 10–100 GB, and sharding at 100 GB buys operational pain and cross-shard queries for nothing.',
+        'ADD READ REPLICAS when read TPS approaches ~50k or reads start competing with writes. Until then a single instance with the right index is fine. Replication is for HA and read scale; partitioning is for write scale — separate decisions, do not conflate them.',
+        'ADD A CACHE when the query is genuinely expensive or hit-rate/latency targets demand it. Until then, an indexed row lookup is sub-ms to a few ms. Caching a simple indexed lookup is infrastructure for nothing.',
+        'SHARD THE CACHE on ops/sec or bandwidth (~100–200k ops/sec per instance) or Redis CPU — NOT memory. Sharding buys cores, not space. Brute-forcing the whole dataset into cache costs less than engineering selective-caching logic.',
+        'ADD A QUEUE for delivery guarantees through downstream failure, event sourcing, spikes past ~20k WPS, or genuine decoupling. Not to buffer 5k WPS — tuned Postgres does 20k+ simple writes/sec. Cheaper first moves: batch writes, fix schema and indexes, connection pooling, async commits for non-critical writes.',
+        'AUTOSCALE APP SERVERS on CPU > 70–80%, because CPU binds first — not memory, not connection count. Startup in tens of seconds makes autoscaling a real alternative to over-provisioning, but scale on the metric that actually binds.',
+        'GO MULTI-REGION only for a stated latency number one region cannot hit, data residency, or regional failover as an explicit requirement. Until then: one region plus a CDN for static assets. Cross-region is 50–150 ms and forces async replication and eventual consistency on every global feature.',
+        'SAY IT AS A SENTENCE: "100M events/day is about 1,200 rps average, call it 3,600 at peak — that is comfortably one primary with replicas, so I am not sharding. At 10× I would revisit, and the trigger would be write TPS, not data size."',
+        'THE REAL FAILURE MODE IS OVER-ENGINEERING, NOT UNDER-ENGINEERING. That is the whole point of the lesson.',
       ],
     },
     {

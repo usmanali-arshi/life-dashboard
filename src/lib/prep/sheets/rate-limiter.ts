@@ -8,7 +8,7 @@ export const rateLimiter: DesignSheet = {
   sourceUrl:
     'https://www.hellointerview.com/practice/system-design/cmy0yopf31onk01adk1znpfd7?q=handle-dynamic-rule-configuration',
   tags: ['system-design', 'rate-limiting', 'redis', 'api-gateway', 'consistency'],
-  updated: '2026-12-24',
+  updated: '2026-12-28',
 
   gist: [
     'A rate limiter is a counter problem wearing a distributed-systems costume. The interesting part is never "which algorithm" — it is where the counter lives, whether the check is atomic, and what happens when the counter store is unreachable.',
@@ -91,6 +91,23 @@ export const rateLimiter: DesignSheet = {
         'CHANGING A RULE MID-WINDOW: if a limit drops from 1000 to 100 and a key already counted 400, do you reject until the window rolls? State the choice. The defensible default is to apply new limits to new windows and let the current one drain, because retroactive tightening causes a surprise outage for a customer who did nothing wrong.',
         'SAFETY RAILS, because this is a config path with blast radius: validate on write (reject limit=0 unless explicitly a block), require a dry-run or shadow mode that logs what WOULD be rejected, roll out by percentage of traffic, and keep the previous version loaded so rollback is a pointer swap rather than a deploy.',
         'CACHE WHAT IS HOT, FALL BACK WHEN COLD: if a node has no snapshot at all (cold start, control plane down), serve the last snapshot from local disk, and only if that is missing fall back to the baked-in conservative default. Never fall back to "no limit."',
+      ],
+    },
+    {
+      heading: 'Dissection — the implicit decisions in this design',
+      tone: 'good',
+      points: [
+        'DRILL THE WHY, NOT THE WHAT. For every component: what decision does it silently encode, what was the alternative and what specifically breaks under it, which requirement forced it, what does it cost, and what breaks first at 10×. A component no requirement forces is unjustified complexity — cut it.',
+        'REDIS AS COUNTER STORE encodes: counters are tiny, hot, ephemeral, and tolerate loss, so sub-ms reads matter more than durability. Alternative Postgres makes every request a disk write plus a row lock and blows the 5 ms budget; in-memory-only breaks the moment there is a second node. Forced by: a limiter on every request with a < 5 ms budget. Costs: a hard dependency on Redis availability, which is exactly why fail-open/closed has to be decided in scoping. At 10×: a hot key pins one shard long before total throughput is a problem.',
+        'LUA SCRIPT INSTEAD OF INCR encodes: the operation is read-then-write (refill math, weighted overlap, a rule read), not a bare increment. Alternative GET-then-SET is the last-ticket race — two nodes read 99, both pass, both write 100. Forced by: any algorithm past fixed-window being non-atomic by construction. Costs: keys must hash-tag onto one shard because Lua cannot span shards in cluster mode.',
+        'SLIDING WINDOW COUNTER, NOT LOG encodes: a few percent error is acceptable because this is protective, not billing-grade. Alternative sliding window log is exact but its memory scales with the LIMIT rather than the key count. Forced by: "approximately 100" being accepted during scoping. Costs: a measurable overshoot you should state out loud rather than let them find.',
+        'ENFORCED AT THE GATEWAY encodes: one config point, and rejected traffic must never cost a service hop. Alternatives: per-service middleware lets abuse reach the fleet and duplicates logic; a sidecar buys per-service policy at higher operational cost. Forced by: rejections having to be cheaper than acceptances — under attack the rejection path IS the system. Costs: the gateway lacks per-service context, which is what makes layered limits the honest answer.',
+        'RULES CACHED IN PROCESS encodes: the rule set is a few MB, read-heavy and rarely written, so the hot path should be a map lookup with zero network cost. Alternative per-request rule read doubles the hops on every request. Forced by: limits changing within seconds with no redeploy. Costs: every node holds the whole set, so staleness becomes a real failure mode. At 10×: snapshot size, if rules ever go per-user instead of per-tier.',
+        'PUSH PLUS PERIODIC POLL encodes: pub/sub is lossy and silent, so it cannot be the only path. Push-only means a node that missed a message enforces last week\u2019s policy forever; poll-only means 15–30 s lag on every change. Forced by: wanting sub-second propagation AND self-healing. Costs: two mechanisms to operate.',
+        'VERSIONED IMMUTABLE SNAPSHOTS WITH AN ATOMIC POINTER SWAP encodes: a rule set must apply all-or-nothing. Alternative entry-by-entry mutation leaves a half-applied set enforcing a policy nobody authored. Forced by: correctness during propagation, plus being able to prove what was enforced when. Costs: memory for two snapshots — which also buys pointer-swap rollback.',
+        '429 + RETRY-AFTER encodes: the client is over quota and the server is healthy. Alternative 503 tells clients and their retry logic the server is broken. Costs: it needs jitter guidance or you get a thundering herd exactly one window later.',
+        'STORAGE MODEL, SAID OUT LOUD: the access pattern is a point read-modify-write on a tiny key at full request rate, with TTL-based expiry and no joins or ad-hoc queries — so Redis over Postgres. I give up durability and query flexibility; durability does not matter because the window expires in seconds, and anything I would want to query (allowed/rejected per rule version) goes to a separate metrics sink.',
+        'UNJUSTIFIED-COMPLEXITY CHECK: leased local budgets, sub-key sharding and shadow mode are all conditional. None belongs in the base design unless a requirement forces it — the Redis hop being the bottleneck, a known whale tenant, rules changing on live traffic. Name them as escalations, not defaults.',
       ],
     },
     {
