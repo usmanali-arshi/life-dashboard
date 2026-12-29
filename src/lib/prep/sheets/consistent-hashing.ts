@@ -4,6 +4,7 @@ export const consistentHashing: DesignSheet = {
   slug: 'consistent-hashing',
   title: 'Consistent Hashing',
   kind: 'design',
+  group: 'core-concepts',
   source: 'Hello Interview — Core Concepts',
   sourceUrl: 'https://www.hellointerview.com/learn/system-design/core-concepts/consistent-hashing',
   tags: ['system-design', 'sharding', 'distributed-systems', 'scaling', 'cassandra', 'dynamodb'],

@@ -4,6 +4,7 @@ export const dataModeling: DesignSheet = {
   slug: 'data-modeling',
   title: 'Data Modeling',
   kind: 'design',
+  group: 'core-concepts',
   source: 'Hello Interview — Core Concepts',
   sourceUrl: 'https://www.hellointerview.com/learn/system-design/core-concepts/data-modeling',
   tags: ['system-design', 'databases', 'sql', 'sharding', 'indexing'],

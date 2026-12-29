@@ -4,6 +4,7 @@ export const apiDesign: DesignSheet = {
   slug: 'api-design',
   title: 'API Design',
   kind: 'design',
+  group: 'core-concepts',
   source: 'Hello Interview — Core Concepts',
   sourceUrl: 'https://www.hellointerview.com/learn/system-design/core-concepts/api-design',
   tags: ['system-design', 'rest', 'graphql', 'grpc', 'security'],

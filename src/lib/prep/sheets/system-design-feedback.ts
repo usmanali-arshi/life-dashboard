@@ -4,6 +4,7 @@ export const systemDesignFeedback: DesignSheet = {
   slug: 'system-design-feedback',
   title: 'System Design Mock Feedback',
   kind: 'design',
+  group: 'mock-feedback',
   source: 'My mocks — Instagram, Facebook News Feed (Nov 2026)',
   tags: ['system-design', 'mocks', 'feeds', 'weaknesses'],
   updated: '2026-11-28',

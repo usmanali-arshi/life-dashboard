@@ -4,6 +4,7 @@ export const numbersToKnow: DesignSheet = {
   slug: 'numbers-to-know',
   title: 'Numbers to Know',
   kind: 'design',
+  group: 'core-concepts',
   source: 'Hello Interview — Core Concepts',
   sourceUrl: 'https://www.hellointerview.com/learn/system-design/core-concepts/numbers-to-know',
   tags: ['system-design', 'estimation', 'capacity', 'latency', 'hardware'],

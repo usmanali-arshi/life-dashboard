@@ -4,6 +4,7 @@ export const sharding: DesignSheet = {
   slug: 'sharding',
   title: 'Sharding',
   kind: 'design',
+  group: 'core-concepts',
   source: 'Hello Interview — Core Concepts',
   sourceUrl: 'https://www.hellointerview.com/learn/system-design/core-concepts/sharding',
   tags: ['system-design', 'databases', 'scaling', 'consistent-hashing', 'partitioning'],

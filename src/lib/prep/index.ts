@@ -26,7 +26,7 @@ import { binarySearch } from './sheets/binary-search';
 import { heap } from './sheets/heap';
 import { linkedList } from './sheets/linked-list';
 import { intervals } from './sheets/intervals';
-import type { Sheet, SheetKind } from './types';
+import type { DesignGroup, DesignSheet, Sheet, SheetKind } from './types';
 
 /**
  * The registry. Adding a cheat sheet is two lines: a file under `sheets/` and
@@ -70,6 +70,20 @@ export const KIND_LABEL: Record<SheetKind, string> = {
   pattern: 'Coding pattern',
 };
 
+/** Reading order within system design, and the labels the index renders. */
+export const DESIGN_GROUPS: DesignGroup[] = ['core-concepts', 'question-breakdowns', 'mock-feedback'];
+
+export const DESIGN_GROUP_LABEL: Record<DesignGroup, string> = {
+  'core-concepts': 'Core concepts',
+  'question-breakdowns': 'Question breakdowns',
+  'mock-feedback': 'Mock feedback',
+};
+
+/** Design sheets in one band, in registry order. */
+export function designSheetsByGroup(group: DesignGroup): DesignSheet[] {
+  return SHEETS.filter((s): s is DesignSheet => s.kind === 'design' && s.group === group);
+}
+
 export function getSheet(slug: string): Sheet | undefined {
   return SHEETS.find((s) => s.slug === slug);
 }
@@ -93,4 +107,4 @@ export function agoLabel(iso: string): string {
   return months === 1 ? 'a month ago' : `${months} months ago`;
 }
 
-export type { Sheet, SheetKind, DesignSheet, PatternSheet } from './types';
+export type { Sheet, SheetKind, DesignGroup, DesignSheet, PatternSheet } from './types';

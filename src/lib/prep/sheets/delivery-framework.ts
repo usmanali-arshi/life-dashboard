@@ -4,6 +4,7 @@ export const deliveryFramework: DesignSheet = {
   slug: 'delivery-framework',
   title: 'System Design Delivery Framework',
   kind: 'design',
+  group: 'core-concepts',
   source: 'Hello Interview — Core Concepts',
   tags: ['system-design', 'framework', 'process'],
   updated: '2026-12-28',

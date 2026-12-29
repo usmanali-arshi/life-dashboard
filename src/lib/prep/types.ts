@@ -12,6 +12,15 @@
 
 export type SheetKind = 'design' | 'pattern';
 
+/**
+ * Sub-grouping within system design, mirroring how the source material is
+ * organised: concepts you study once and reuse everywhere, versus worked
+ * answers to a specific question. `mock-feedback` is neither — it is about me
+ * rather than about a system, and it is the thing to read last before a call,
+ * so it gets its own group rather than being filed under a question.
+ */
+export type DesignGroup = 'core-concepts' | 'question-breakdowns' | 'mock-feedback';
+
 export interface SheetMeta {
   slug: string;
   title: string;
@@ -48,6 +57,9 @@ export interface QA {
 /** System design cheat sheet. */
 export interface DesignSheet extends SheetMeta {
   kind: 'design';
+  /** Which band of the system design section this sits in. Required, so a new
+   *  sheet cannot be added without deciding where it belongs. */
+  group: DesignGroup;
   /** Three lines max. The thing you'd say if given one breath to explain it. */
   gist: string[];
   /** Numbers worth memorising: latencies, throughputs, sizing rules. */

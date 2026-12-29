@@ -923,6 +923,13 @@ a { color: inherit; }
 
 .prep-group { margin: 26px 0 12px; font-size: 13px; font-weight: 620;
   letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+.prep-subgroup { display: flex; align-items: center; gap: 8px;
+  margin: 18px 0 10px; font-size: 14px; font-weight: 620; letter-spacing: -0.01em;
+  color: var(--text-primary); }
+.prep-subgroup::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.prep-subgroup-count { order: 1; font-size: 12px; font-weight: 500;
+  color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.prep-group + .prep-subgroup { margin-top: 10px; }
 .prep-card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 620; letter-spacing: -0.01em; }
 .prep-card { text-decoration: none; color: inherit; display: block;
   transition: border-color 120ms, transform 120ms; }

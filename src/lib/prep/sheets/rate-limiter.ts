@@ -4,6 +4,7 @@ export const rateLimiter: DesignSheet = {
   slug: 'rate-limiter',
   title: 'Distributed Rate Limiter',
   kind: 'design',
+  group: 'question-breakdowns',
   source: 'Hello Interview — Practice problem',
   sourceUrl:
     'https://www.hellointerview.com/practice/system-design/cmy0yopf31onk01adk1znpfd7?q=handle-dynamic-rule-configuration',

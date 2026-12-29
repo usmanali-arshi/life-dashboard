@@ -4,6 +4,7 @@ export const contention: DesignSheet = {
   slug: 'contention',
   title: 'Dealing with Contention',
   kind: 'design',
+  group: 'core-concepts',
   source: 'Hello Interview — Patterns',
   sourceUrl: 'https://www.hellointerview.com/learn/system-design/patterns/dealing-with-contention',
   tags: ['system-design', 'contention', 'locking', 'concurrency', 'transactions'],

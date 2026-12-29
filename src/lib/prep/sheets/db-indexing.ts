@@ -4,6 +4,7 @@ export const dbIndexing: DesignSheet = {
   slug: 'db-indexing',
   title: 'Database Indexing',
   kind: 'design',
+  group: 'core-concepts',
   source: 'Hello Interview — Core Concepts',
   sourceUrl: 'https://www.hellointerview.com/learn/system-design/core-concepts/db-indexing',
   tags: ['system-design', 'databases', 'b-tree', 'lsm', 'geospatial', 'search'],

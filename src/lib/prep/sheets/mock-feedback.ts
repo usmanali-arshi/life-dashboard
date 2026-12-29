@@ -10,6 +10,7 @@ export const mockFeedback: DesignSheet = {
   slug: 'mock-feedback',
   title: 'Mock Interview Feedback',
   kind: 'design',
+  group: 'mock-feedback',
   source: 'My system design mocks — Instagram, Facebook News Feed',
   tags: ['system-design', 'feedback', 'feed', 'fan-out', 'api-design'],
   updated: '2026-11-28',

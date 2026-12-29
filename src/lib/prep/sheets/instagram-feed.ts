@@ -4,6 +4,7 @@ export const instagramFeed: DesignSheet = {
   slug: 'instagram-feed',
   title: 'Instagram — Feed & Media (mock review)',
   kind: 'design',
+  group: 'question-breakdowns',
   source: 'Hello Interview — Practice: Design Instagram (my mock, Nov 2026)',
   sourceUrl: 'https://www.hellointerview.com/practice/system-design',
   tags: ['system-design', 'feed', 'fan-out', 'redis', 'cdn', 's3', 'mock-review'],

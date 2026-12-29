@@ -4,6 +4,7 @@ export const capTheorem: DesignSheet = {
   slug: 'cap-theorem',
   title: 'CAP Theorem',
   kind: 'design',
+  group: 'core-concepts',
   source: 'Hello Interview — Core Concepts',
   sourceUrl: 'https://www.hellointerview.com/learn/system-design/core-concepts/cap-theorem',
   tags: ['system-design', 'consistency', 'availability', 'requirements', 'tradeoffs'],
