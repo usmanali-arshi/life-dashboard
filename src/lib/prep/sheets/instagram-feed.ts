@@ -7,7 +7,7 @@ export const instagramFeed: DesignSheet = {
   source: 'Hello Interview — Practice: Design Instagram (my mock, Nov 2026)',
   sourceUrl: 'https://www.hellointerview.com/practice/system-design',
   tags: ['system-design', 'feed', 'fan-out', 'redis', 'cdn', 's3', 'mock-review'],
-  updated: '2026-11-28',
+  updated: '2026-12-28',
 
   gist: [
     'Per-VIEWER Redis sorted set feed:{userId} (score = createdAt, member = postId), filled by async fan-out workers off a queue for normal authors.',
@@ -113,6 +113,23 @@ export const instagramFeed: DesignSheet = {
         'Follow(follower_id) → who do I follow.',
         'Follow(followee_id) → who follows this author (fan-out worker).',
         'Post(user_id, created_at) composite → latest posts per author, already sorted.',
+      ],
+    },
+    {
+      heading: 'Dissection — the implicit decisions in this design',
+      tone: 'good',
+      points: [
+        'DRILL THE WHY, NOT THE WHAT. Per component: the decision it silently encodes, the alternative and what specifically breaks under it, the requirement that forced it, its cost, and what breaks first at 10×. A component no requirement forces is unjustified complexity.',
+        'HYBRID FAN-OUT encodes: follower counts are power-law distributed, so one strategy cannot serve both a 200-follower user and a 50M-follower celebrity. Pure push means a celebrity post triggers 50M Redis writes and the tail of that fan-out lands minutes later; pure pull means a user following 2,000 accounts pays a 2,000-way merge per feed load. Forced by: 2B users AND a < 500 ms feed. Costs: two code paths, a celebrity threshold to tune, and a merge at read time. At 10×: the fan-out worker fleet and Redis write throughput, not read latency.',
+        'MESSAGE QUEUE BETWEEN POST AND FAN-OUT encodes: the author must not wait for other people\u2019s feeds to be written. Alternative synchronous fan-out puts 50k Redis writes inside the POST request. Forced by: write latency being the author\u2019s experience, plus absorbing event spikes. Costs: eventual consistency — followers see the post seconds late, which the AP choice already licensed. Retry safety comes free because ZADD is idempotent.',
+        'REDIS ZSET KEYED BY READER encodes: the feed is precomputed per consumer, which is the whole point of push. Author-keyed buckets would be fan-out-on-read wearing a cache costume. Forced by: reads having to be one lookup. Costs: storage is O(total follow edges), which is why you trim to ~1000 entries per feed.',
+        'STORING POST IDs, NOT POST BODIES encodes: a post is mutable and shared across millions of feeds. Alternative denormalizing the body into every feed means one edit touches millions of keys. Forced by: edits and deletes existing at all. Costs: a hydration step (MGET post:{id}) on every read — a second round trip you should count out loud.',
+        'CACHED CELEBRITY-ID SET encodes: nothing extra may touch the DB on the hot read path. Alternative querying the follows table per request to find which followees are celebrities adds a join to every feed load. Forced by: the latency budget. Costs: staleness when someone crosses the threshold, which is fine because the threshold is arbitrary anyway.',
+        'CURSOR APPLIED PER SOURCE encodes: both sources must be cut at the same point in time or the merge produces duplicates and gaps. Alternative paginating each independently means a post can appear on two pages. Forced by: stable infinite scroll. Costs: the cursor is a timestamp, not an offset, so it must be passed to Redis and the celebrity query identically.',
+        'PRESIGNED MULTIPART UPLOAD encodes: 4 GB of bytes must never transit an application server. Alternative file-in-request-body saturates app server bandwidth and memory. Forced by: the stated 4 GB upload size. Costs: a three-step flow with a pending state and an S3 event to finalize — which is why the permanent storage_key, never the expiring URL, is what gets stored.',
+        'CDN PLUS TRANSCODED VARIANTS encodes: media delivery is a separate requirement from API latency. Alternative serving originals from S3 means a 4 GB source to a phone on cellular. Forced by: "media renders fast globally," which is why it was listed as its own NFR. Costs: transcode pipeline, storage multiplied per variant, invalidation strategy.',
+        'STORAGE MODEL, SAID OUT LOUD: posts and follows are relational with real constraints (a unique index on (follower_id, followee_id) enforces idempotent follows at the DB), the access patterns are point lookups and time-ordered range scans by a known key, and the volume is well inside one primary with replicas — so Postgres, not Cassandra. The feed is the opposite shape: ephemeral, per-reader, sorted-by-score, tolerates loss and gets rebuilt — so Redis. Media is immutable blobs — so S3 with only the key in the DB. Three stores, three access patterns, each named.',
+        'UNJUSTIFIED-COMPLEXITY CHECK: hot-key replication, in-process caching of the top keys, and a separate celebrity post cache are escalations. They belong in the design only once something can go viral or the Redis hop is measurably the bottleneck. Name them as escalations.',
       ],
     },
     {

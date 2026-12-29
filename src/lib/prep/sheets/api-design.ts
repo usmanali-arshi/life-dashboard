@@ -7,7 +7,7 @@ export const apiDesign: DesignSheet = {
   source: 'Hello Interview — Core Concepts',
   sourceUrl: 'https://www.hellointerview.com/learn/system-design/core-concepts/api-design',
   tags: ['system-design', 'rest', 'graphql', 'grpc', 'security'],
-  updated: '2026-08-22',
+  updated: '2026-12-28',
 
   gist: [
     'This is a 5-minute step, and the classic failure is OVER-investing in it. Nobody has ever failed for a slightly imperfect endpoint; plenty have failed for burning 15 minutes here and never reaching the architecture.',
@@ -83,6 +83,22 @@ export const apiDesign: DesignSheet = {
         'RBAC: roles hold permissions, users hold roles. Always check BOTH — valid token AND owns-this-resource-or-is-admin.',
         'Rate limiting: per-user, per-IP for anonymous, and tighter on abuse-prone endpoints (e.g. 10 booking attempts/min against scalping). Return 429.',
         'Naming rate limiting shows production thinking. Do NOT design the algorithm unless asked — that is a separate deep dive.',
+      ],
+    },
+    {
+      heading: 'Which requirement forces this choice',
+      tone: 'good',
+      points: [
+        'REST IS THE DEFAULT and needs no justification. Every other protocol does. GraphQL is forced by many clients needing different shapes of one graph — and raising it unprompted earns you the N+1 and unbounded-query follow-up. gRPC is forced by internal high-volume service-to-service, and belongs in high-level design, not here. WebSocket/SSE are forced by server push, and only SSE if the push is one-way.',
+        'AN IDEMPOTENCY KEY is forced by a non-idempotent write whose double-execution costs real money or a real seat: payments, bookings, orders. The requirement is not "retries happen" — it is that the client cannot tell whether the server did the work. Nothing weaker works because a retry is indistinguishable from a new request at the protocol level.',
+        'PUT OVER POST is forced by wanting the operation to be safely repeatable at all — follow/unfollow, settings updates, any set-to-this-state write. Back it with a unique constraint so the DB enforces what the verb promises.',
+        'CURSOR PAGINATION is forced by a list that takes writes while being read: feeds, logs, anything time-ordered. Offset is genuinely fine for a static admin table and is not worth defending against — the graded part is paginating at all, with a max page size. Cost of cursor: no jump-to-page-5, which only matters if the product shows page numbers.',
+        'PATH VS QUERY PARAMS is forced by whether the thing is structural or optional. Required ownership and hierarchy go in the path (/events/{id}/tickets); optional filtering goes in the query (?section=VIP). Getting this backwards reads as not having designed an API before.',
+        'IDENTITY FROM THE TOKEN is not a preference and has no alternative. Accepting userId as a parameter is an authorization hole — anyone can act as anyone. There is no requirement under which the client supplies its own identity.',
+        'A STABLE MACHINE ERROR CODE is forced by clients needing to branch on failures. The human message is free to change; the code never can, which is the whole reason the envelope has both.',
+        'URL VERSIONING is forced by an API with external consumers you cannot redeploy. Header versioning is cleaner but less obvious — only if asked. Most interviewers do not grade versioning at all: one sentence, then move on.',
+        'RATE LIMITING is forced by an abuse-prone endpoint, and naming it shows production thinking. Do NOT design the algorithm here — that is its own deep dive, and reaching for it is how this section eats fifteen minutes.',
+        'THE REAL FAILURE MODE IN THIS SECTION IS OVER-INVESTMENT, not under-investment. One narrated decision per endpoint is the bar. Perfecting endpoints is time taken from the deep dive, which is where the interview is actually won.',
       ],
     },
     {

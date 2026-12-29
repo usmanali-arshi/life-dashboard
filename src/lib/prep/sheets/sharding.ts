@@ -7,7 +7,7 @@ export const sharding: DesignSheet = {
   source: 'Hello Interview — Core Concepts',
   sourceUrl: 'https://www.hellointerview.com/learn/system-design/core-concepts/sharding',
   tags: ['system-design', 'databases', 'scaling', 'consistent-hashing', 'partitioning'],
-  updated: '2026-08-24',
+  updated: '2026-12-28',
 
   gist: [
     'Do the capacity math BEFORE you shard. The named mistake in this lesson is introducing sharding before proving it is necessary — same failure shape as reaching for a cache with no bottleneck.',
@@ -113,6 +113,22 @@ export const sharding: DesignSheet = {
         '3. "The cost is global queries — trending posts would hit every shard, so I will pre-compute and cache those."',
         '4. "For growth, consistent hashing lets me add shards while moving only a fraction of the keys."',
         'Access pattern → strategy → the trade-off you accept → the growth plan. That is the whole section, in about thirty seconds.',
+      ],
+    },
+    {
+      heading: 'Which requirement forces this choice',
+      tone: 'good',
+      points: [
+        'SHARDING IS THE LAST ESCALATION, forced only by a number you computed: storage past roughly 2 TB on one Postgres (Aurora tops out at 256 TiB), or writes past roughly 50k/sec. Reads do not force it — replicas and a cache handle those. The order is index → cache → read replicas → THEN shard, because sharding is the only step that permanently changes your query model. Reaching for it before the capacity argument is the single most common way to lose points here.',
+        'THE SHARD KEY IS FORCED BY THE DOMINANT QUERY, and it needs all three properties at once: high cardinality, even distribution, and query alignment — the most common query answerable from ONE shard. Query alignment is the one people forget and the one that decides whether the design works. user_id for user-centric products, order_id for e-commerce.',
+        'A TIMESTAMP KEY IS FORCED BY NOTHING. created_at sounds right for "recent posts" and builds a hot shard on purpose — every new write lands on the newest range. Only defensible for archival or analytics.',
+        'HASH-BASED WITH CONSISTENT HASHING is the default, forced by wanting even distribution without hand-maintaining anything. Say it as one phrase — plain modulo reshuffles nearly everything when N changes, which is the problem consistent hashing exists to solve.',
+        'RANGE-BASED is forced by a tenant model where a customer owns a contiguous range and their data must stay together. Not justified otherwise, and actively wrong for time-series.',
+        'DIRECTORY-BASED is forced by needing to relocate individual hot keys. Costs a lookup on every request plus a new single point of failure. Rarely the answer in an interview.',
+        'A COMPOUND KEY such as hash(user_id + date) is forced by skewed ACCESS, not skewed data. Even distribution of data and even distribution of load are different problems — saying that distinction is the insight the celebrity question is testing. Cheaper first moves: cache the hot key hard, or replicate it, so most reads never reach the shard.',
+        'CROSS-SHARD SCATTER-GATHER IS A SIGNAL, NOT JUST A COST. The framing worth memorising: a cross-shard operation usually means something in the design needs rethinking — reconsider the key before absorbing the latency, which is bounded by the slowest shard rather than the average. Legitimate responses: pre-compute and cache the result, denormalise so related data shares a shard, or accept the slow path for a genuinely rare query.',
+        'A DISTRIBUTED TRANSACTION IS FORCED BY A SHARD-KEY MISTAKE. First choice is to co-locate everything one transaction touches — that is a key decision made earlier. Then saga with compensating actions. Then eventual consistency for anything non-critical. Two-phase commit is a name to know, not a thing to reach for. The good answer is a design that does not need distributed transactions.',
+        'AND YOU WILL NOT IMPLEMENT ANY OF IT. Choosing the key and the strategy is the engineering; the mechanics belong to the database — Cassandra, DynamoDB, MongoDB, or Vitess and Citus when the answer is "we outgrew Postgres but want to keep it."',
       ],
     },
     {

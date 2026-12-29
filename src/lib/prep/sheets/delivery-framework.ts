@@ -6,7 +6,7 @@ export const deliveryFramework: DesignSheet = {
   kind: 'design',
   source: 'Hello Interview — Core Concepts',
   tags: ['system-design', 'framework', 'process'],
-  updated: '2026-08-22',
+  updated: '2026-12-28',
 
   gist: [
     'Six phases, in order, timeboxed. The structure is what gets scored — a strong design delivered as a ramble reads as a weak design.',
@@ -68,6 +68,22 @@ export const deliveryFramework: DesignSheet = {
         'Also fair game: the bottleneck you flagged earlier, a failure mode, or whatever the interviewer keeps circling back to.',
         'THIS is where back-of-the-envelope math belongs — to justify a decision, never as a ritual up front. "300 GB/day × 3 years = ~330 TB, so one Postgres box is out."',
         'Senior/staff bar: you are expected to spot the bottleneck yourself and open the dive unprompted. Waiting to be asked reads as mid-level.',
+      ],
+    },
+    {
+      heading: 'Which requirement forces this choice',
+      tone: 'good',
+      points: [
+        'THIS FRAMEWORK IS THE FORCING MECHANISM. Step 1 plants the requirements; step 4 spends them. Every box on the board should trace back to a line from step 1 — that traceability IS the design. If you cannot name the requirement a component serves, delete the component.',
+        'START BORING AND ESCALATE: client → load balancer → service → database. That stack is the default and it is correct until a stated requirement breaks it. Add the next component only when you can say which NFR forces it.',
+        'A QUEUE is forced by: write latency the user would otherwise wait through, spikes that would hammer a downstream, or a delivery guarantee through failure. Not forced by "this feels async."',
+        'A CACHE is forced by: a measured read bottleneck plus data that is read often and changed rarely. Not by the system being read-heavy in the abstract.',
+        'REPLICAS are forced by: read throughput or an availability target. SHARDING is forced by: write throughput or data size past one box. These are different requirements and different components — conflating them is a standard trap.',
+        'A SEARCH INDEX is forced by: full-text or fuzzy matching, which a B-tree cannot serve. A CDN is forced by: geography plus a latency number.',
+        'EVENTUAL CONSISTENCY is forced by: an availability target that a synchronous cross-region write cannot meet. STRONG CONSISTENCY is forced by: money, inventory, bookings — a business invariant, never a preference.',
+        'NAME THE PROPERTY, NOT THE LOGO. "I would use Kafka" is unjustified; "I need durable replay and partition-ordered consumption, so Kafka" is the same choice with the requirement attached. This is the single most common way candidates sound junior with a correct answer.',
+        'WHERE THE MATH GOES: back-of-the-envelope belongs in step 5, as the justification for a decision — "330 TB over three years, so one Postgres box is out." Numbers computed up front as a ritual, and then never used, score nothing.',
+        'THE DEEP-DIVE AGENDA IS ALREADY WRITTEN: walk each NFR from step 1 and show the design meets it. That is the same question in reverse — not "which requirement forces this box" but "which box serves this requirement." A requirement with no component behind it is the gap they will find.',
       ],
     },
     {

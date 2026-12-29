@@ -7,7 +7,7 @@ export const dataModeling: DesignSheet = {
   source: 'Hello Interview — Core Concepts',
   sourceUrl: 'https://www.hellointerview.com/learn/system-design/core-concepts/data-modeling',
   tags: ['system-design', 'databases', 'sql', 'sharding', 'indexing'],
-  updated: '2026-08-22',
+  updated: '2026-12-28',
 
   gist: [
     'Postgres is the answer. Reaching for an exotic database to look sophisticated is the single most common mistake in this section — Facebook models the social graph on MySQL.',
@@ -83,6 +83,24 @@ export const dataModeling: DesignSheet = {
         'THE TRAP: sharding by time range for "recent posts". It sounds right and creates a hot shard — every current write lands on the newest range. Only sensible for archival or analytics workloads.',
         'Say this out loud: the shard key is effectively permanent and constrains every future query.',
         'Then name the query your key breaks. Sharded by user_id, a feed of many followed users becomes a scatter-gather across shards. Volunteering the downside is the senior move.',
+      ],
+    },
+    {
+      heading: 'Which requirement forces this choice',
+      tone: 'good',
+      points: [
+        'ACCESS PATTERNS FORCE THE MODEL — not volume, and not fashion. Every endpoint implies a query; every hot query implies an index or a shape. Work backwards from the API you just designed, and the schema falls out. A schema chosen before the access patterns is a guess.',
+        'POSTGRES IS THE DEFAULT, and it holds for essentially every interview-scale product. Say it in one sentence and move on. Each alternative needs its own forcing requirement.',
+        'NOSQL (DynamoDB / Cassandra) is forced by: point lookups on a known key at a write volume one primary cannot take, with no joins needed. What you give up is ad-hoc querying — so if the product needs reporting, you also need an analytics sink, and you should say so in the same breath.',
+        'DOCUMENT STORE is forced by: genuinely variable per-record shape. Interview requirements are a small fixed set by construction, so the premise usually is not there. Reaching for Mongo on "evolving schemas" is a tell.',
+        'GRAPH DATABASE is forced by: variable-depth traversal as the primary workload — not by the data having relationships. Social graphs and recommendations run fine on relational. The lesson\u2019s own verdict is "almost never."',
+        'SEARCH INDEX is forced by: full-text or fuzzy matching, which no B-tree serves. It is a secondary store, never the source of truth.',
+        'WARM/COLD TIERING is forced by: a retention requirement where old data is rarely read but cannot be deleted.',
+        'EACH INDEX is forced by a specific endpoint, and should be named with it: "GET /users/{id}/posts needs an index on posts.user_id." The cost is write throughput and storage — say that before they ask. An index with no query attached is unjustified, and a hot query with no index is the gap they will find.',
+        'COMPOSITE COLUMN ORDER is forced by the query shape: equality columns first, range or sort column last. (user_id, created_at) serves "a user\u2019s recent posts"; the reverse order does not.',
+        'DENORMALIZATION is forced by a read path that cannot afford the join, and only where the copied field is slow-changing. The canonical failure is copying username into posts — a rename now rewrites every post, and one missed row is permanent. Preferred move: keep the source of truth normalized and put a cache in front holding the pre-joined shape. You buy read speed without corrupting the write model.',
+        'FOREIGN KEYS AND CONSTRAINTS are the default; dropping them is the escalation, forced only by write cost at very large scale, and it moves integrity into the application where it is weaker.',
+        'SHARDING is forced by volume or write throughput past one box — argued with a number, not assumed. The key is forced by the dominant query, and it is effectively permanent. Then name the query it breaks: sharded by user_id, a multi-user feed becomes scatter-gather. The trap is sharding by time range for "recent posts" — it sounds right and puts every current write on one shard.',
       ],
     },
     {

@@ -7,7 +7,7 @@ export const dbIndexing: DesignSheet = {
   source: 'Hello Interview — Core Concepts',
   sourceUrl: 'https://www.hellointerview.com/learn/system-design/core-concepts/db-indexing',
   tags: ['system-design', 'databases', 'b-tree', 'lsm', 'geospatial', 'search'],
-  updated: '2026-08-24',
+  updated: '2026-12-28',
 
   gist: [
     'When in doubt, say B-tree. The lesson\'s own words: "B-trees are a safe bet." They handle equality AND range AND sort, which is why every database defaults to them.',
@@ -128,6 +128,22 @@ export const dbIndexing: DesignSheet = {
         'ORDER MATTERS: (user_id, created_at) does nothing for a query filtering only on created_at. You can only use a PREFIX of the column list.',
         'Rule of thumb is "most selective first", but query pattern can beat selectivity — including a sort column that is not selective still buys you a free ORDER BY.',
         'Memorise three shapes: order history (customer_id, order_date) · event processing (status, priority, created_at) · activity feed (user_id, type, timestamp).',
+      ],
+    },
+    {
+      heading: 'Which requirement forces this choice',
+      tone: 'good',
+      points: [
+        'THE QUERY SHAPE FORCES THE INDEX TYPE. Not data size, not write volume on its own. Name the query, then the structure that serves it — a structure named without its query is recitation.',
+        'B-TREE IS THE DEFAULT and serves equality, ranges, sorting and prefix matching. Every other structure on this sheet is an escalation that needs a query shape a B-tree cannot serve. If you cannot name that shape, you do not need the structure.',
+        'COMPOSITE INDEX is forced by a query that filters AND sorts — "a user\u2019s recent posts" is filter on user_id, sort by created_at. One index on (user_id, created_at) serves both in one traversal; two single-column indexes make the planner intersect then sort. Column order is forced by the query, not by selectivity: equality first, range or sort last, and only a leftmost prefix is usable.',
+        'LSM TREE is forced by write throughput being the binding constraint and reads being tolerable when slower — metrics, logs, IoT, time-series. It is the storage format for the whole table, not an index you add, and it deliberately trades read performance for write throughput. Wrong for a user-facing app firing several queries per page load.',
+        'INVERTED INDEX is forced by a leading wildcard or genuine full-text search. A B-tree cannot serve LIKE \'%term%\' at all — it only seeks on a known prefix. Costs: large storage overhead, and every document edit touches an entry per term.',
+        'GEOSPATIAL INDEX is forced by proximity search, because two 1-D B-trees on lat and lng cannot express a 2-D relationship — intersecting them gives a rectangle much larger than your circle. Geohash if you learn one (a prefix scan on a plain B-tree, which is why Redis can do it); R-tree is the production standard for points and polygons together; quadtree is the conceptual ancestor, rare in production.',
+        'HASH INDEX is forced by essentially nothing you will meet in an interview. B-trees handle equality almost as efficiently and also do ranges — Postgres supports hash indexes and still does not default to them. Over-emphasising them reads as out of touch with production practice. Mention and move on.',
+        'COVERING INDEX is forced by a specific hot query whose returned columns you want to avoid a heap trip for. Niche in 2026 — planners are good and the storage plus maintenance cost is real. Reach for it with a named reason or not at all.',
+        'NO INDEX is the right answer when the table is tiny (scanning beats traversing) or write-heavy and read-rare — a logging table is the classic. More indexes is not monotonically better.',
+        'ALWAYS VOLUNTEER THE WRITE COST: every insert and update writes the table AND every index on it, so one write becomes several. The memory impact is often overblown because buffer pools absorb it; write throughput is the real cost. "I\u2019d add an index, and here is what it costs me" is the senior version of the same sentence.',
       ],
     },
     {
