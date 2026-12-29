@@ -7,7 +7,7 @@ export const caching: DesignSheet = {
   source: 'Hello Interview — Core Concepts',
   sourceUrl: 'https://www.hellointerview.com/learn/system-design/core-concepts/caching',
   tags: ['system-design', 'caching', 'redis', 'cdn', 'consistency'],
-  updated: '2026-08-24',
+  updated: '2026-12-28',
 
   gist: [
     'Do NOT open with "I\'d add a cache." Identify the bottleneck, quantify it with rough numbers, THEN introduce caching as the fix. Caching proposed before a problem is named reads as a reflex, not a decision.',
@@ -87,6 +87,23 @@ export const caching: DesignSheet = {
         'EVENTUAL CONSISTENCY — fine for feeds, metrics, and analytics, where a short delay is invisible to the user.',
         'There is no perfect answer, and the interviewer knows it. What is graded is whether you PICK one and name the freshness requirement it serves.',
         'Best move: split by data type. Strong freshness on the thing that would embarrass you if stale (balance, inventory), eventual on the rest (view counts, feeds).',
+      ],
+    },
+    {
+      heading: 'Which requirement forces this choice',
+      tone: 'good',
+      points: [
+        'THE CACHE ITSELF IS AN ESCALATION. It is forced by a measured bottleneck, not by the system being read-heavy. The qualifying shape is all three at once: frequently read, infrequently changed, expensive to fetch. An indexed row lookup is sub-ms to a few ms — caching that is infrastructure for nothing. Default until forced: the right index.',
+        'EXTERNAL REDIS is the default layer, forced by needing a shared view across app servers plus TTL and eviction. Nothing weaker works once there is more than one instance, because per-instance caches each hold their own truth.',
+        'CDN is forced by geography plus a latency number. Virginia to India is 250–300 ms and no amount of application caching fixes it — only an edge node does. Costs: an invalidation strategy (TTL vs versioned URLs vs purge). Not justified for personalized or per-user responses.',
+        'IN-PROCESS is forced only when the ~1 ms Redis hop is itself the problem — a hot key pinning one shard, or config/flags/celebrity-ID sets read on every single request. Costs: N servers means N independently stale copies and no cluster-wide invalidation primitive, so it needs short TTLs or lossy pub/sub. Not justified as a general-purpose cache.',
+        'CLIENT-SIDE is forced by wanting zero network for assets the user already has. Never for anything you must be able to revoke — you control neither the contents nor the invalidation.',
+        'CACHE-ASIDE is the default read pattern, and it holds unless something forces otherwise. It is forced in practice by wanting a cache outage to degrade to slow rather than broken.',
+        'WRITE-THROUGH is forced by reads that must never be stale, and it buys that with slower writes. It does NOT solve the dual-write problem — if one of the two writes fails, the copies diverge. Say that unprompted.',
+        'WRITE-BEHIND is forced by write-heavy paths where throughput beats durability, and it is only acceptable where losing buffered writes is survivable: metrics, counters, analytics. Never for anything you cannot lose.',
+        'READ-THROUGH is forced by wanting the load logic inside the cache layer rather than the application. It needs library support, which is why it is common in CDNs and rare in application code.',
+        'TTL LENGTH is forced by the stale window the business will accept, stated as a number. "10-minute TTL caps staleness at 10 minutes" is a justification; "a reasonable TTL" is not. Always set one even when you invalidate explicitly — it bounds how long a lost invalidation or a lost race can hurt you.',
+        'THE ESCALATION QUESTION: which measured number makes the uncached path unacceptable? If you cannot name it, you are adding a second copy of the truth, and the invalidation problem that comes with it, for free.',
       ],
     },
     {
