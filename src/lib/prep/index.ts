@@ -8,6 +8,8 @@ import { dataModeling } from './sheets/data-modeling';
 import { deliveryFramework } from './sheets/delivery-framework';
 import { stack } from './sheets/stack';
 import { sharding } from './sheets/sharding';
+import { consistentHashing } from './sheets/consistent-hashing';
+import { capTheorem } from './sheets/cap-theorem';
 import { systemDesignFeedback } from './sheets/system-design-feedback';
 import { slidingWindow } from './sheets/sliding-window';
 import { dynamicProgramming } from './sheets/dynamic-programming';
@@ -41,6 +43,8 @@ export const SHEETS: Sheet[] = [
   dbIndexing,
   caching,
   sharding,
+  consistentHashing,
+  capTheorem,
   numbersToKnow,
   contention,
   systemDesignFeedback,
