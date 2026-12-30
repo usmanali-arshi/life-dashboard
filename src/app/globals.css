@@ -959,6 +959,16 @@ a { color: inherit; }
 }
 .prepsheet pre code { background: none; padding: 0; font-size: inherit; }
 
+/* ---- whiteboard diagrams
+   Box-drawing characters only join up at line-height 1, so this overrides the
+   prose line-height above. Tabular numbers keep column alignment honest. */
+.prep-diagram {
+  margin-bottom: 14px !important;
+  line-height: 1 !important;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+
 /* ---- templates */
 /* Each template is its own hairline-separated block. The id is a badge, not a
    prefix glued to the label — run them together and "D" reads as part of the

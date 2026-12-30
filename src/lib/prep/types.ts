@@ -41,6 +41,12 @@ export interface Section {
   /** Rendered as a list. Keep each line short enough to scan, not read. */
   points: string[];
   /**
+   * Pre-formatted monospace block, rendered above the points. For the one
+   * thing a bullet list genuinely cannot carry: the whiteboard layout itself.
+   * Keep it under ~80 columns so it survives a phone in landscape.
+   */
+  diagram?: string;
+  /**
    * 'default' reads as neutral, 'warn' as a gotcha, 'good' as a thing to
    * actively say out loud in the interview. Colour is a hint only — the
    * heading always carries the meaning in words.

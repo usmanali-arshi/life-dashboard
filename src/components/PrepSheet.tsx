@@ -13,6 +13,11 @@ function Sections({ sections }: { sections: Section[] }) {
       {sections.map((s) => (
         <section className={toneClass(s.tone)} key={s.heading}>
           <h3>{s.heading}</h3>
+          {/* Diagram before the points: for a whiteboard sheet the picture is
+              the thing being explained, and the bullets annotate it. */}
+          {s.diagram && (
+            <pre className="prep-diagram"><code>{s.diagram}</code></pre>
+          )}
           <ul>{s.points.map((p, i) => <li key={i}>{p}</li>)}</ul>
         </section>
       ))}
