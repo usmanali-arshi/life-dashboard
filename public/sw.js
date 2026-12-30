@@ -11,7 +11,7 @@
  * a cached authenticated response is a data-leak vector on a shared device.
  */
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const STATIC_CACHE = `static-${VERSION}`;
 const OFFLINE_URL = '/offline.html';
 
@@ -41,14 +41,24 @@ self.addEventListener('fetch', (event) => {
   // Never touch auth or sync endpoints.
   if (url.pathname.startsWith('/api/')) return;
 
-  const isStatic = url.pathname.startsWith('/_next/static/')
-    || /\.(png|svg|ico|woff2?|css|js)$/.test(url.pathname);
+  // Cache-first is only safe for CONTENT-HASHED urls, where a changed file
+  // means a changed path. The previous version also matched any same-origin
+  // *.css/*.js/*.png by extension, which pins unhashed assets forever.
+  const isHashed = url.pathname.startsWith('/_next/static/');
+  const isPrecachedIcon = PRECACHE.includes(url.pathname);
 
-  if (isStatic) {
+  if (isHashed || isPrecachedIcon) {
     event.respondWith(
       caches.match(request).then((hit) => hit || fetch(request).then((res) => {
-        const copy = res.clone();
-        caches.open(STATIC_CACHE).then((c) => c.put(request, copy));
+        // Only cache a real success. Caching a 404 or a 5xx under a hashed
+        // path poisons that path permanently: cache-first then serves the
+        // failure forever and a reload cannot heal it. This is what breaks a
+        // tab that requests a chunk mid-deploy, when the old hash is already
+        // gone and the new one is not yet live.
+        if (res.ok && res.status === 200 && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(STATIC_CACHE).then((c) => c.put(request, copy));
+        }
         return res;
       })),
     );
