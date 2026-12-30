@@ -47,6 +47,14 @@ export interface Section {
    */
   diagram?: string;
   /**
+   * Path to a rendered whiteboard under /public. Preferred over `diagram` for
+   * anything with more than a handful of boxes: ASCII cannot survive a phone
+   * in portrait, and the board is the thing you are trying to recall.
+   * `diagramSource` points at an editable original (.excalidraw) if there is one.
+   */
+  diagramImage?: string;
+  diagramSource?: string;
+  /**
    * 'default' reads as neutral, 'warn' as a gotcha, 'good' as a thing to
    * actively say out loud in the interview. Colour is a hint only — the
    * heading always carries the meaning in words.

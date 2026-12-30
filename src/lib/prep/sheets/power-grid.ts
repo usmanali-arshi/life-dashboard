@@ -5,7 +5,7 @@ export const powerGrid: DesignSheet = {
   title: 'Power Grid — Telemetry & Load Shedding (mock review)',
   kind: 'design',
   group: 'question-breakdowns',
-  source: 'Mock, Dec 2026 (w/ Tran Dat Le)',
+  source: 'Mock, Dec 2026 (OpenAI-style problem) · feedback via aced.io',
   tags: ['system-design', 'iot', 'kafka', 'streaming', 'time-series', 'mock-review'],
   updated: '2026-12-29',
 
@@ -19,7 +19,9 @@ export const powerGrid: DesignSheet = {
     { label: 'Devices', value: '10M' },
     { label: 'Report interval', value: '~100 s' },
     { label: 'Write rate', value: '100K/sec' },
-    { label: 'Raw volume', value: '~1.7 TB/day' },
+    { label: 'Payload', value: '~5 KB' },
+    { label: 'Ingest', value: '500 MB/sec' },
+    { label: 'Read QPS', value: 'tiny' },
     { label: 'Command latency', value: '1–10 s' },
     { label: 'Shed threshold', value: '90% capacity' },
     { label: 'WS conns / node', value: '~100K' },
@@ -30,35 +32,23 @@ export const powerGrid: DesignSheet = {
     {
       heading: 'The whiteboard',
       tone: 'good',
-      diagram: `  10M devices          ~100 gateway nodes         Kafka: telemetry
-  EV / thermostat      ~100K WS conns each        64 partitions, RF=3
-  ┌──────────┐  WSS   ┌────────────┐  batched   ┌───────────────────┐
-  │  device  │◄──────►│  Gateway   │───────────►│  key = device_id  │
-  └──────────┘        └────────────┘  produce   └─────┬───────┬─────┘
-       ▲ commands            ▲                        │       │
-       └─────────────────────┘                group A │       │ group B
-                   ▲                                  ▼       ▼
-    ┌──────────────┴──────┐        ┌──────────────────┐  ┌──────────────┐
-    │ Kafka: commands     │        │ Aggregator       │  │ TSDB writer  │
-    │ key = gateway_id    │        │ Flink / KStreams │  │ batch insert │
-    └──────────────▲──────┘        │ 1s tumbling win  │  └───────┬──────┘
-                   │               │ sum(load) / tier │          ▼
-                   │               └────────┬─────────┘  ┌──────────────┐
-                   │             1 row/sec  │            │ TSDB         │
-                   │                        ▼            │ raw      7d  │
-    ┌──────────────┴───────────┐  ┌──────────────────┐   │ 1-min   90d  │
-    │ Control service          │  │ Redis hot state  │   │ 1-hour    2y │
-    │ load > 0.9 * capacity ?  │◄─│ current_load     │   └───────┬──────┘
-    │ deficit -> shed tier 3,2 │  │ sheddable_kw/tier│           ▼
-    │ restore staggered + ack  │  └──────────────────┘    Grafana =
-    └──────────┬───────────────┘      ▲ poll every 1s     dashboards ONLY
-               │                      │                   (NOT a database)
-               └──► audit log (append-only) + operator override / kill switch`,
+      diagramImage: '/prep/power-grid.svg',
+      diagramSource: '/prep/power-grid.excalidraw',
       points: [
         'In small text on the board: device registry (Redis device_id -> gateway_id, written on connect), capacity config with a hot-reloadable 0.90 threshold, and the latency budget along the top.',
         'Latency budget: device->gateway 100 ms · gateway batch 200 ms · Kafka produce+consume 300 ms · aggregation window 1 s · decision 50 ms · command hop down 300 ms ~= 2 s p50, under 5 s p99.',
         'Name the dominant term out loud: the 1 s window. If the requirement were sub-second, that is the thing to cut, not the hops.',
         'Fix component names before drawing. I renamed the collector to Gateway mid-design, which was flagged in the FB News Feed mock too.',
+      ],
+    },
+    {
+      heading: 'Timebox: boxes on the board by minute 8-10',
+      tone: 'warn',
+      points: [
+        'THE new lesson from this mock. Requirements, NFRs, math and entities took 18-20 minutes, leaving only ~10 for the whole architecture, which squeezed out both deep dives.',
+        'Target: requirements + rough math wrapped in 5-7 minutes, first boxes drawn by minute 8-10, 15+ minutes left for both data paths and the probes.',
+        'This does NOT contradict front-loading questions. Ask them as a block, but keep the block tight: 5-7 questions, answers restated as FR/NFR in two lines, then draw. The failure mode moved from "no questions" to "questions ran long".',
+        'Cue to start drawing: once the write rate is on the board, stop analysing. Remaining numbers get filled in as the components appear.',
       ],
     },
     {
@@ -93,10 +83,13 @@ export const powerGrid: DesignSheet = {
       heading: 'Storage: do the arithmetic before naming anything',
       tone: 'warn',
       points: [
-        'Postgres does not hold at this rate. A single node with indexes realistically sustains 5–10K writes/sec; 100K/s means 10–20 shards of operational burden and still no native downsampling or retention tiering. Say the per-node number out loud rather than asserting "Postgres will not scale".',
-        'Grafana is NOT a database. It is a visualization layer that queries a datasource. I named it as a TSDB in the mock and that is the single clearest knowledge gap from the session.',
+        'Postgres does not hold the TELEMETRY. A single node with indexes realistically sustains 5-10K writes/sec; 100K/s means 10-20 shards of operational burden and still no native downsampling or retention tiering. Say the per-node number out loud rather than asserting that Postgres will not scale.',
+        'But do not throw Postgres out of the design. It is the right store for the low-QPS relational data: device metadata, priority_tier, per-device constraints, and curtailment command state. Two stores split by access pattern is the answer, not one store that does everything.',
+        'Grafana is NOT a database. It is a visualization layer that queries a datasource. In this mock the INTERVIEWER said Grafana stores the telemetry and corrected himself afterwards, so this one is not my error. Know the distinction cold anyway, it is a cheap way to look shaky.',
         'The stack is: TSDB (storage: Timescale, ClickHouse, InfluxDB) -> Grafana (dashboards). Prometheus is pull-based scraping for metrics, not an ingest sink for 100K/s of device telemetry.',
-        'Volume: 100K/s at ~200 B = 20 MB/s = ~1.7 TB/day raw, ~50 TB at 30 days before compression. Tier it: raw 7 d, 1-minute rollups 90 d, 1-hour rollups 2 y.',
+        'Volume: 100K/s at ~5 KB = 500 MB/sec, about 43 TB/day raw. NOT 5 GB/s. I slipped a factor of ten here, so recompute slowly and say the units out loud.',
+        'Tier it: raw 7 d, 1-minute rollups 90 d, 1-hour rollups 2 y. At 43 TB/day the retention policy is not a detail, it is the cost model.',
+        'Separate who writes from who reads. 10M devices write telemetry; only a handful of operators and automated rules read the aggregated regional totals. Read QPS is negligible next to write QPS, and saying so early shows you understand the shape of the load.',
         'Keep the real-time aggregate and the historical store separate. Two different latency budgets, two different components. Folding them together is what makes the control loop slow.',
       ],
     },
@@ -107,6 +100,8 @@ export const powerGrid: DesignSheet = {
         'Partition key device_id keeps one device ordered. Watch key skew: one very chatty device creates a hot partition.',
         'Partition count: a partition sustains roughly 10–20K msg/s, so 100K/s unbatched needs 8–16 minimum. Pick 32–64 for consumer parallelism and headroom. Partitions can be added but never removed, and adding them breaks key-to-partition stability.',
         'Consumer groups: one group splits partitions across its members and processes each message once; two groups each read everything independently. That is what lets the aggregator and the TSDB writer share a stream.',
+        'You do NOT create one consumer per device. 10M consumers is not a thing. A BOUNDED consumer group, or a stream processor like Flink, reads the partitioned topic. Say this explicitly: the per-device mental model is a common and very visible mistake.',
+        'Partition choice follows what you are computing. key = device_id gives per-device ordering; partitioning by REGION lets each consumer aggregate its own region independently, which fits when the output is regional demand. Name the tradeoff instead of defaulting.',
         'Offsets: commit after processing for at-least-once, before for at-most-once. Here, at-least-once plus idempotent writes.',
         'RF=3, acks=all, min.insync.replicas=2 survives one broker loss with no data loss. acks=1 is faster and loses the tail on leader failure.',
         'Consumer lag is the health metric. Rising lag on the aggregator group means the control loop is deciding on stale load.',
@@ -126,6 +121,18 @@ export const powerGrid: DesignSheet = {
       ],
     },
     {
+      heading: 'Failure modes: the Staff-level probes, get here early',
+      tone: 'good',
+      points: [
+        'These are what the question is really testing, and I never reached them because the clock ran out. Close both loops fast so there is time to be asked these.',
+        'OFFLINE DEVICE RECONNECTS after its shed command expired. It must not apply a stale command, and it must re-sync current state on connect. TTL plus a state fetch at handshake.',
+        'TWO-LAYER PROTECTION so a bug never cuts power to a hospital. Server-side tier filtering is layer one; the device itself refuses commands that violate its own constraints is layer two. A single software path to physical shutoff is the thing that should scare you.',
+        'LATE AND DUPLICATE READINGS. Telemetry arrives out of order. The window needs a watermark and a grace period, and the aggregate must be idempotent so a replayed reading does not double count.',
+        'STAGGERED WAVE RECOVERY with a fail-safe TTL if the cloud goes down. If the control plane dies while devices are shed, they must restore themselves on a jittered timer rather than staying shed forever or all returning at once.',
+        'That last one is the key inversion: the safe default when the cloud is unreachable is NOT to keep obeying the last command indefinitely.',
+      ],
+    },
+    {
       heading: 'Dissection: what each box silently encodes',
       points: [
         'Gateway encodes a protocol translation boundary, an auth boundary for 10M untrusted endpoints, a batching point, and connection state ownership. Cost: one hop, and stateful nodes that need connection draining on deploy.',
@@ -137,11 +144,24 @@ export const powerGrid: DesignSheet = {
       ],
     },
     {
+      heading: 'What went well (keep doing this)',
+      tone: 'good',
+      points: [
+        'Clarifying questions were strong and up front: global vs regional capacity, the cutoff threshold, 1-10 s command latency, and who controls device priority. The Aleo gap is closing.',
+        'Notes organised cleanly into requirements, NFRs and core entities.',
+        'Good instinct on accepting ~1 s eventual consistency for aggregation, and on staggering restoration so the grid does not re-spike.',
+        'Adapted fast once nudged: added the collector with batching, a consumer worker before the DB, a control service for the downward path, and justified WebSockets on two-way persistence.',
+        'Stayed calm and structured on an unfamiliar, hard problem. That is the thing that actually generalises.',
+      ],
+    },
+    {
       heading: 'Where I lost points',
       tone: 'warn',
       points: [
         'Said devices -> Kafka before being corrected. A gateway layer is mandatory for IoT; name the protocol in the first pass.',
-        'Named Grafana as a time-series database.',
+        'Spent 18-20 minutes before drawing a single box, so the architecture got ~10 minutes and the deep dives got none. The biggest single cost in this mock.',
+        'Fumbled the bandwidth math: said 5 GB/s where 100K/s x 5 KB = 500 MB/s. A factor of ten, stated confidently.',
+        'Did not separate read load from write load. Writes are 100K/s; reads are a few operators and some rules. Saying that early frames the whole design.',
         'Shaky on partitions, consumer groups and offsets.',
         'Exposed Kafka retry and consumer internals early. Clean diagram first, internals in the deep dive. Same note as the FB mock.',
         'Reached for Postgres before doing the math.',
@@ -179,6 +199,22 @@ export const powerGrid: DesignSheet = {
   ],
 
   quickfire: [
+    {
+      q: 'What is the write rate and the bandwidth?',
+      a: '10M devices / 100 s = 100K writes/sec. At ~5 KB a reading that is 500 MB/sec, roughly 43 TB/day raw. Reads are negligible: a handful of operators and automated rules reading aggregated regional totals.',
+    },
+    {
+      q: 'Do you need one Kafka consumer per device?',
+      a: 'No. 10M consumers is not a thing. A bounded consumer group, or a stream processor like Flink, reads a partitioned topic. Partition by region when the output is regional demand, by device_id when you need per-device ordering.',
+    },
+    {
+      q: 'The control plane goes down while 2M devices are shed. What happens?',
+      a: 'They restore themselves. Every shed command carries a fail-safe TTL, and on expiry the device returns to normal on a jittered timer. Staying shed indefinitely because the cloud is unreachable is the worse failure.',
+    },
+    {
+      q: 'How do you guarantee a bug never cuts power to a hospital?',
+      a: 'Two layers. Server-side, tier 1 is excluded from shed selection. Device-side, the device refuses any command that violates its own constraints. Never leave one software path between a bug and a physical shutoff.',
+    },
     {
       q: 'Why can the devices not write to Kafka directly?',
       a: 'They do not speak the protocol, cannot hold broker metadata or credentials, and 10M producers would overwhelm the cluster. The gateway is the auth, batching and protocol-translation boundary.',

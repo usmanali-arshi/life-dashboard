@@ -959,6 +959,19 @@ a { color: inherit; }
 }
 .prepsheet pre code { background: none; padding: 0; font-size: inherit; }
 
+/* ---- rendered whiteboards
+   The board is drawn on paper white and sits on a dark page, so it reads as a
+   whiteboard rather than as a broken asset. Full-bleed width, since the whole
+   point is seeing the layout at a glance. */
+.prep-board { margin: 0 0 14px; }
+.prep-board img {
+  display: block; width: 100%; height: auto;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: #fdfdfb;
+}
+.prep-board figcaption { margin-top: 8px; font-size: 13px; color: var(--text-muted); }
+.prep-board figcaption a { color: var(--accent); }
+
 /* ---- whiteboard diagrams
    Box-drawing characters only join up at line-height 1, so this overrides the
    prose line-height above. Tabular numbers keep column alignment honest. */

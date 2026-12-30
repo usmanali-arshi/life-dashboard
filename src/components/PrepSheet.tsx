@@ -15,6 +15,19 @@ function Sections({ sections }: { sections: Section[] }) {
           <h3>{s.heading}</h3>
           {/* Diagram before the points: for a whiteboard sheet the picture is
               the thing being explained, and the bullets annotate it. */}
+          {s.diagramImage && (
+            <figure className="prep-board">
+              {/* Plain <img>, not next/image: this is a fixed-size SVG, so there
+                  is nothing to optimise and a raster pipeline would only blur it. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={s.diagramImage} alt={`Whiteboard: ${s.heading}`} />
+              {s.diagramSource && (
+                <figcaption>
+                  <a href={s.diagramSource} download>Download the editable .excalidraw</a>
+                </figcaption>
+              )}
+            </figure>
+          )}
           {s.diagram && (
             <pre className="prep-diagram"><code>{s.diagram}</code></pre>
           )}
