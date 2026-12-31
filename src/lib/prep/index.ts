@@ -27,6 +27,13 @@ import { binarySearch } from './sheets/binary-search';
 import { heap } from './sheets/heap';
 import { linkedList } from './sheets/linked-list';
 import { intervals } from './sheets/intervals';
+import { backtracking } from './sheets/backtracking';
+import { lowLevelDesign } from './sheets/low-level-design';
+import { agentFoundations } from './sheets/agent-foundations';
+import { claudeApiToolLoop } from './sheets/claude-api-tool-loop';
+import { toolDesignForAgents } from './sheets/tool-design-for-agents';
+import { contextEngineering } from './sheets/context-engineering';
+import { agentEvals } from './sheets/agent-evals';
 import type { DesignGroup, DesignSheet, Sheet, SheetKind } from './types';
 
 /**
@@ -48,6 +55,12 @@ export const SHEETS: Sheet[] = [
   capTheorem,
   numbersToKnow,
   contention,
+  lowLevelDesign,
+  agentFoundations,
+  claudeApiToolLoop,
+  toolDesignForAgents,
+  contextEngineering,
+  agentEvals,
   systemDesignFeedback,
   instagramFeed,
   powerGrid,
@@ -55,6 +68,7 @@ export const SHEETS: Sheet[] = [
   slidingWindow,
   dynamicProgramming,
   stack,
+  backtracking,
   matrix,
   bfs,
   trie,
@@ -73,10 +87,18 @@ export const KIND_LABEL: Record<SheetKind, string> = {
 };
 
 /** Reading order within system design, and the labels the index renders. */
-export const DESIGN_GROUPS: DesignGroup[] = ['core-concepts', 'question-breakdowns', 'mock-feedback'];
+export const DESIGN_GROUPS: DesignGroup[] = [
+  'core-concepts',
+  'low-level-design',
+  'agents',
+  'question-breakdowns',
+  'mock-feedback',
+];
 
 export const DESIGN_GROUP_LABEL: Record<DesignGroup, string> = {
   'core-concepts': 'Core concepts',
+  'low-level-design': 'Low level design',
+  agents: 'Agents and applied AI',
   'question-breakdowns': 'Question breakdowns',
   'mock-feedback': 'Mock feedback',
 };

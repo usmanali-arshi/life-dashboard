@@ -18,8 +18,19 @@ export type SheetKind = 'design' | 'pattern';
  * answers to a specific question. `mock-feedback` is neither — it is about me
  * rather than about a system, and it is the thing to read last before a call,
  * so it gets its own group rather than being filed under a question.
+ *
+ * `low-level-design` and `agents` are separate bands rather than core-concepts
+ * because they are different interviews, not different topics within one.
+ * LLD grades class structure and concurrency; the agents band is the Anthropic
+ * curriculum and feeds the FDE loop. Filing either under distributed-systems
+ * core concepts would make the index lie about what you are revising for.
  */
-export type DesignGroup = 'core-concepts' | 'question-breakdowns' | 'mock-feedback';
+export type DesignGroup =
+  | 'core-concepts'
+  | 'low-level-design'
+  | 'agents'
+  | 'question-breakdowns'
+  | 'mock-feedback';
 
 export interface SheetMeta {
   slug: string;
